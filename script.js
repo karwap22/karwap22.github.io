@@ -5,7 +5,7 @@ document.addEventListener("keydown", (event) => {
   if (!document.getElementById("game-modal").hidden) return;
 
   const section = shortcuts[event.key.toLowerCase()];
-  if (section && !event.repeat) document.getElementById(section).scrollIntoView({ behavior: "smooth" });
+  if (section && !event.repeat) document.querySelector(`nav a[href="#${section}"]`).click();
 });
 
 const modal = document.getElementById("game-modal");

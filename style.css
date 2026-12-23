@@ -1,25 +1,84 @@
-:root { --bg: #191919; --text: #f7f7f5; --muted: #9b9b9b; --line: #373737; }
+/* Colors: each mode sets the same names, and everything below uses only these. */
+:root {
+  color-scheme: light;
+  --bg: #fcfbd6; --card: #f6ecd9; --line: #dfc9a0; --chip: #fffdea;
+  --heading: #703609; --text: #4a3320; --muted: #7d5f43;
+  --button: #703609; --button-text: #fffdea; --key: #2b2a33; --key-text: #fcfbd6;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1d130b; --card: #2c1e12; --line: #523a23; --chip: #3d2a19;
+  --heading: #fbe58f; --text: #f1e4c8; --muted: #c2a581;
+  --button: #fbe58f; --button-text: #3a1d06; --key: #fcfbd6; --key-text: #2c1e12;
+}
+
+/* Scrolling page: phones and small windows. */
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: Manrope, sans-serif; } body.game-active main { display: none; }
-a { color: inherit; text-decoration: none; border-bottom: 1px solid #767676; }
-a:hover { color: #fff; border-color: #fff; }
-main { max-width: 790px; margin: 0 auto; padding: 44px 28px 30px; }
-.bored-button { position: fixed; z-index: 2; top: 26px; right: 28px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--muted); cursor: pointer; font: 11px "DM Mono", monospace; }.bored-button:hover { color: var(--text); border-color: var(--muted); }.bored-button span { color: var(--text); }
-nav { display: flex; flex-wrap: wrap; gap: 22px; padding-right: 130px; font: 12px "DM Mono", monospace; }
-nav a { border: 0; color: var(--muted); } nav a:hover { color: var(--text); }
-.intro { position: relative; padding: 74px 0 78px; }
-.title-line { display: flex; align-items: baseline; gap: 9px; }.title-line span { color: #b1b1ae; font: 11px "DM Mono", monospace; }
-h1, h2, h3, p { margin-top: 0; } h1 { margin-bottom: 0; font-size: 28px; letter-spacing: -.055em; }
-.intro > p.role:not(.location) { margin-top: 10px; color: var(--text); }
-.location { position: absolute; right: 0; top: 80px; color: var(--muted); font-size: 13px; }.intro > p:not(.location) { max-width: 720px; margin: 28px 0 0; color: #d7d7d4; font-size: 16px; line-height: 1.8; }.intro strong { color: var(--text); font-weight: 500; }.intro .links { margin-top: 25px; color: var(--muted); }
-section:not(.intro) { padding: 42px 0; border-top: 1px solid var(--line); } h2 { margin-bottom: 25px; font-size: 19px; letter-spacing: -.035em; } h2::first-letter { color: #d2d2cf; }
-.list { display: grid; gap: 5px; }.list article { display: flex; justify-content: space-between; gap: 24px; padding: 13px 0; border-bottom: 1px solid var(--line); }.list h3, .project h3 { margin-bottom: 4px; font-size: 15px; font-weight: 600; letter-spacing: -.02em; }.list p, time, .meta { margin: 0; color: var(--muted); font-size: 12px; }.list .detail { max-width: 520px; margin-top: 8px; color: #d7d7d4; line-height: 1.6; }.list time { padding-top: 4px; white-space: nowrap; }
-.project { padding: 3px 0 8px; }.project p { max-width: 650px; color: #d7d7d4; font-size: 14px; line-height: 1.75; }.project .meta { margin-top: 18px; font: 11px "DM Mono", monospace; }.project-link { display: inline-block; margin-top: 18px; font: 11px "DM Mono", monospace; }
-.skill-list, .achievements { max-width: 680px; margin: 0; color: #d7d7d4; font-size: 14px; line-height: 1.8; }.achievements { padding-left: 18px; }.achievements li + li { margin-top: 8px; }
-footer { padding-top: 25px; border-top: 1px solid var(--line); color: var(--muted); font: 10px "DM Mono", monospace; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: Nunito, sans-serif; font-weight: 500; }
+body.game-active main { display: none; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1em; max-width: 760px; margin: 0 auto; padding: 1.25em; font-size: 16px; }
+h1, h2, h3, p, ul { margin: 0; }
+h1, h2, h3, .role, .actions button { color: var(--heading); font-family: DynaPuff, sans-serif; }
+a, strong { color: var(--heading); font-weight: 800; }
+a { text-decoration: underline 2px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 3px; }
+main :focus-visible { outline: 3px solid var(--heading); outline-offset: 3px; border-radius: .4em; }
+.icon { width: .8em; height: .8em; margin-left: .3em; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+.actions { display: flex; flex-wrap: wrap; gap: .7em; }
+.actions button { padding: .72em 1em; border: 0; border-radius: .7em; cursor: pointer; font-size: 1.02em; font-weight: 500; white-space: nowrap; }
+.actions button:hover { filter: brightness(1.08); }
+.actions .bored-button { background: var(--button); color: var(--button-text); }
+.theme-switch { background: var(--card); }
+.theme-switch .icon { width: .95em; height: .95em; margin: 0 .35em 0 0; vertical-align: -.12em; }
+[data-theme="dark"] .to-dark, :root:not([data-theme="dark"]) .to-light { display: none; }
+
+nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em 1em; }
+nav a { display: flex; align-items: center; gap: .55em; color: var(--text); font-weight: 700; text-decoration: none; }
+nav a:hover { color: var(--heading); }
+kbd { display: grid; place-items: center; width: 1.75em; height: 1.75em; border-radius: .45em; background: var(--key); color: var(--key-text); font: 700 .86em Nunito, sans-serif; }
+
+.intro { padding: 1.5em 0 1em; }
+.title-line { display: flex; flex-direction: column; align-items: flex-start; gap: .55em; }
+.title-line span { order: -1; padding: .3em .9em; border-radius: 99px; background: var(--card); color: var(--heading); font-size: .88em; font-weight: 800; }
+h1 { font-size: 2.7em; font-weight: 700; line-height: 1; letter-spacing: -.01em; }
+.role { margin-top: .55em; font-size: 1.22em; font-weight: 500; }
+.location { margin-top: .15em; color: var(--muted); font-size: .92em; font-weight: 700; }
+.intro > p:not(.role, .location) { margin-top: 1em; line-height: 1.55; }
+
+main > section:not(.intro) { padding: 1.2em 1.35em; border-radius: 1.1em; background: var(--card); }
+h2 { margin-bottom: .5em; font-size: 1.4em; font-weight: 600; }
+h3 { font-size: 1.06em; font-weight: 500; }
+.list article { display: grid; grid-template-columns: 1fr auto; gap: .1em 1em; padding: .9em 0; border-bottom: 2px dashed var(--line); }
+.list article > div { display: contents; }
+.list article p { grid-column: 1 / -1; }
+.list article:first-child { padding-top: 0; }
+.list article:last-child { padding-bottom: 0; border-bottom: 0; }
+.list p, .list time { color: var(--muted); font-size: .92em; font-weight: 700; }
+.list time { grid-area: 1 / 2; padding-top: .2em; white-space: nowrap; }
+.list .detail { margin-top: .15em; color: var(--text); font-size: .98em; font-weight: 500; line-height: 1.45; }
+.project p { margin-top: .25em; line-height: 1.45; }
+.project .meta { margin-top: .5em; color: var(--muted); font-size: .9em; font-weight: 700; }
+.project-link { display: inline-block; margin-top: .5em; }
+.skill-list { display: flex; flex-wrap: wrap; gap: .38em; padding: 0; list-style: none; }
+.skill-list li { padding: .16em .72em; border-radius: 99px; background: var(--chip); font-size: .88em; font-weight: 700; }
+.achievements { padding-left: 1.2em; line-height: 1.45; }
+.achievements li + li { margin-top: .45em; }
+.achievements li::marker { color: var(--heading); }
+
+@media (max-width: 480px) {
+  .bored-button { flex: 1; }
+  nav { grid-template-columns: 1fr 1fr; }
+  /* Dates go under the job title, where there is no room beside it. */
+  .list article { grid-template-columns: 1fr; }
+  .list h3 { order: -2; }
+  .list time { grid-area: auto; order: -1; padding: 0; }
+}
+
+/* Night Shift: always dark, whatever the mode. */
 .game-modal { display: grid; min-height: 100svh; background: #111; }.game-modal[hidden] { display: none; }.game-window { display: grid; grid-template-rows: auto 1fr auto; width: 100%; min-height: 100svh; background: #111; }.game-topbar, .game-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 28px; border-bottom: 1px solid #393936; color: #aaa; font: 12px "DM Mono", monospace; }.game-topbar p { margin: 0; }.game-topbar p span { color: #73736f; }.game-topbar button, .game-bottom button { border: 0; background: transparent; color: #aaa; cursor: pointer; font: inherit; }.game-topbar button { font-size: 25px; line-height: 12px; }.game-topbar button:hover, .game-bottom button:hover { color: #fff; }.game-bottom { border-top: 1px solid #393936; border-bottom: 0; }.game-bottom span { color: #73736f; }.game-window pre { display: grid; place-items: center; overflow: hidden; margin: 0; padding: 20px; color: #f2eee5; font: clamp(10px, 2.2vw, 28px)/1.3 "DM Mono"; letter-spacing: .05em; user-select: none; }.game-window pre:focus { outline: 1px solid #74746f; outline-offset: -10px; }
-@media (max-width: 600px) { main { padding: 28px 20px; } .bored-button { top: 20px; right: 20px; font-size: 10px; } nav { gap: 13px; padding-right: 115px; font-size: 10px; }.intro { padding: 60px 0; }.title-line { display: block; }.title-line span { display: block; margin-top: 8px; }.location { position: static; margin: 22px 0 0; }.intro > p:not(.location) { margin-top: 22px; font-size: 15px; }.list article { display: block; }.list time { display: block; margin-top: 7px; }.list h3 { font-size: 14px; }.game-window pre { letter-spacing: 0; } .game-bottom span { font-size: 9px; } }
+@media (max-width: 600px) { .game-window pre { letter-spacing: 0; } .game-bottom span { font-size: 9px; } }
 .game-active section#game-modal { position: fixed; inset: 0; padding: 0; border: 0; z-index: 10; }
 #game-modal .game-window { min-height: 0; height: 100%; grid-template-rows: auto minmax(0, 1fr) auto; }
 #game-board { width: 100%; height: 100%; display: block; min-height: 0; outline-offset: -2px; }
@@ -29,58 +88,39 @@ footer { padding-top: 25px; border-top: 1px solid var(--line); color: var(--mute
 /* Landscape windows: the whole portfolio fits on one screen. Smaller windows keep the scrolling page. */
 @media (min-width: 1100px) and (min-height: 600px) and (orientation: landscape) {
   main {
-    --gap: clamp(28px, 3.4vw, 72px);
-    --pad: clamp(12px, 10vh - 46px, 52px);
-    display: grid;
-    grid-template: auto auto minmax(0, 1fr) auto / .92fr 1.2fr 1fr;
-    column-gap: var(--gap);
+    grid-template: auto auto minmax(0, 1fr) auto / .9fr 1.2fr 1fr;
+    gap: clamp(10px, 2vh, 20px);
     max-width: none;
     height: 100vh;
     height: 100svh;
-    padding: clamp(20px, 4.4vh, 52px) var(--gap) clamp(14px, 2.6vh, 28px);
-    font-size: clamp(12.5px, min(1.04vw, 1.98vh), 20px);
+    padding: clamp(16px, 3.6vh, 36px) clamp(20px, 2.8vw, 56px);
+    font-size: clamp(12.2px, min(1.09vw, 2.02vh), 32px);
   }
 
-  /* Left panel: intro, nav and game button, with a line down its right side. */
-  main::before { content: ""; grid-area: 1 / 1 / 5 / 2; margin-right: calc(var(--gap) / -2); border-right: 1px solid var(--line); }
-  #home { grid-area: 1 / 1 / 3 / 2; padding: 0; }
-  nav { grid-area: 3 / 1; align-self: end; flex-direction: column; gap: .75em; padding: 0 0 1.6em; font-size: .85em; }
-  .bored-button { grid-area: 4 / 1; position: static; justify-self: start; font-size: .8em; }
+  /* Left side: intro at the top, nav and buttons at the bottom. */
+  #home { grid-area: 1 / 1 / 3 / 2; padding: 0 1.4em 0 0; }
+  nav { grid-area: 3 / 1 / 5 / 2; grid-template-columns: 1fr 1fr; align-self: end; margin: 0 1.4em 4.1em 0; } /* the bottom margin leaves room for the buttons */
+  .actions { grid-area: 4 / 1; align-self: end; margin-right: 1.4em; }
+  .bored-button { flex: 1; }
+  h1 { font-size: min(3.15em, 3.4vw); white-space: nowrap; }
 
-  /* Right side: two columns of sections. */
-  #experience { grid-area: 1 / 2 / 3 / 3; }
-  #education { grid-area: 3 / 2; }
+  /* Right side: two columns of cards. */
+  #experience { grid-area: 1 / 2 / 4 / 3; }
+  #education { grid-area: 4 / 2; }
   #projects { grid-area: 1 / 3; }
   #skills { grid-area: 2 / 3; }
-  #achievements { grid-area: 3 / 3; }
-  footer { grid-area: 4 / 2 / 5 / 4; align-self: end; justify-self: end; padding: 0; border: 0; }
+  #achievements { grid-area: 3 / 3 / 5 / 4; }
   main > section { transition: opacity .2s; }
-  main > section:not(.intro) { padding: var(--pad) 0; }
-  main > #experience, main > #projects { padding-top: 0; border-top: 0; }
+  main > section:not(.intro) { padding: clamp(11px, 1.9vh, 28px) 1.35em; }
 
   /* Nothing scrolls here, so the nav links and shortcut keys dim the other sections instead. */
   main:has(> section:not(#home):target) > section:not(:target) { opacity: .4; }
 
-  .title-line { flex-direction: column; gap: .5em; }
-  .title-line span { order: -1; font-size: .8em; }
-  h1 { font-size: 2.9em; line-height: 1.05; }
-  h2 { margin-bottom: .85em; font-size: 1.15em; }
-  .intro > p:not(.location) { margin-top: 1.25em; font-size: 1em; line-height: 1.6; }
-  .intro > p.role:not(.location) { margin-top: .6em; font-size: 1.15em; line-height: 1.4; }
-  .location { position: static; margin: .3em 0 0; font-size: .85em; }
-
-  .list h3, .project h3 { margin: 0; font-size: 1em; }
-  .list article { display: grid; grid-template-columns: 1fr auto; gap: .2em 1em; padding: .85em 0; }
-  .list article > div { display: contents; }
-  .list article p { grid-column: 1 / -1; }
-  .list article:first-child { padding-top: 0; }
-  .list article:last-child { padding-bottom: 0; border-bottom: 0; }
-  .list time { grid-area: 1 / 2; padding: 0; }
-  .list p, .list time { font-size: .88em; }
-  .list .detail { max-width: none; margin-top: .3em; font-size: .94em; line-height: 1.5; }
-  .project { padding: 0; }
-  .project p, .skill-list, .achievements { margin-bottom: 0; font-size: .94em; line-height: 1.55; }
-  .project h3 + p { margin-top: .4em; }
-  .project .meta, .project-link { margin-top: .9em; font-size: .82em; }
-  .achievements li + li { margin-top: .3em; }
+  /* These two cards are taller than their text, so spread it out evenly. */
+  #experience, #achievements { display: flex; flex-direction: column; }
+  #experience .list { display: flex; flex: 1; flex-direction: column; font-size: 1.1em; }
+  #experience article { flex: 1 1 auto; align-content: center; padding: .5em 0; }
+  #experience article:first-child { flex-grow: .8; padding-top: 0; }
+  .achievements { display: flex; flex: 1; flex-direction: column; justify-content: space-evenly; font-size: 1.05em; }
+  .achievements li + li { margin-top: 0; }
 }

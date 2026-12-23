@@ -16,9 +16,13 @@
     <title>Paawan Karwa | AI Engineer & Backend Developer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DynaPuff:wght@400..700&family=Nunito:wght@400..900&display=swap" rel="stylesheet" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="style.css?v=one-screen" />
+    <script>
+      // Runs before the page is drawn, so the wrong colors never flash.
+      document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    </script>
+    <link rel="stylesheet" href="style.css?v=funky-theme" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-WBERD70BZB"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -26,25 +30,31 @@
       gtag("js", new Date());
       gtag("config", "G-WBERD70BZB");
     </script>
-    <script src="script.js?v=one-screen" defer></script>
+    <script src="script.js?v=funky-theme" defer></script>
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"Person","name":"Paawan Karwa","url":"https://karwap22.github.io/","jobTitle":"Software Engineer 2 - Data & AI","knowsAbout":["Agentic AI","LLM orchestration","RAG","Backend engineering"],"sameAs":["https://github.com/karwap22","https://www.linkedin.com/in/paawan-karwa"]}
     </script>
   </head>
   <body>
     <main>
-      <button class="bored-button" id="open-game" type="button" onclick="openGame()">Feeling bored? <span>↗</span></button>
+      <div class="actions">
+        <button class="bored-button" id="open-game" type="button" onclick="openGame()">Feeling bored?<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11" /></svg></button>
+        <button class="theme-switch" type="button" onclick="switchTheme()">
+          <span class="to-dark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>Dark mode</span>
+          <span class="to-light"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5" /></svg>Light mode</span>
+        </button>
+      </div>
       <nav aria-label="Primary navigation">
-        <a href="#home">[h] home</a>
-        <a href="#projects">[p] projects</a>
-        <a href="#experience">[e] experience</a>
-        <a href="#education">[b] education</a>
-        <a href="#skills">[s] skills</a>
-        <a href="#achievements">[a] achievements</a>
+        <a href="#home"><kbd>h</kbd> home</a>
+        <a href="#projects"><kbd>p</kbd> projects</a>
+        <a href="#experience"><kbd>e</kbd> experience</a>
+        <a href="#education"><kbd>b</kbd> education</a>
+        <a href="#skills"><kbd>s</kbd> skills</a>
+        <a href="#achievements"><kbd>a</kbd> achievements</a>
       </nav>
 
       <section id="home" class="intro" aria-labelledby="name">
-        <div class="title-line"><h1 id="name">Paawan Karwa</h1><span>[Open to work]</span></div>
+        <div class="title-line"><h1 id="name">Paawan Karwa</h1><span>Open to work</span></div>
         <p class="role">AI Engineer &amp; Backend Developer</p>
         <p class="location">Based in India</p>
         <p>I’m an AI and backend engineer building dependable agentic systems and data platforms. I work with custom LLM orchestration, tool calling, RAG, streaming, and cloud-native backend services.</p>
@@ -53,7 +63,7 @@
       </section>
 
       <section id="experience" aria-labelledby="experience-title">
-        <h2 id="experience-title">* experience</h2>
+        <h2 id="experience-title">experience</h2>
         <div class="list">
           <article><div><h3>Software Engineer 2 — Data &amp; AI</h3><p>Accordion</p><p class="detail">Production AI agents, custom orchestration, tool calling, memory, and guardrails.</p></div><time>Jul 2026 — Present</time></article>
           <article><div><h3>Software Engineer — Data</h3><p>Accordion</p><p class="detail">Distributed ETL, authorization services, and ML-driven analytics at scale.</p></div><time>Jun 2025 — Jun 2026</time></article>
@@ -62,37 +72,52 @@
       </section>
 
       <section id="projects" aria-labelledby="projects-title">
-        <h2 id="projects-title">* selected project</h2>
+        <h2 id="projects-title">selected project</h2>
         <article class="project">
           <h3>Leet AI Interviewer</h3>
           <p>Real-time AI mock interviews for LeetCode with spoken interaction, live code editing, interview phase detection, and dynamic problem ingestion.</p>
           <p class="meta">Web Audio · streaming STT/TTS · LLM agents · WebSockets</p>
-          <a class="project-link" href="https://mock-interview-7qh8.onrender.com" target="_blank" rel="noreferrer">view project ↗</a>
+          <a class="project-link" href="https://mock-interview-7qh8.onrender.com" target="_blank" rel="noreferrer">view project<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11" /></svg></a>
         </article>
       </section>
 
       <section id="education" aria-labelledby="education-title">
-        <h2 id="education-title">* education</h2>
+        <h2 id="education-title">education</h2>
         <div class="list">
           <article><div><h3>B.Tech, Electrical Engineering</h3><p>Indian Institute of Technology Jodhpur</p><p class="detail">CGPA: 8.3/10 · Relevant coursework: data structures and algorithms, machine learning, and computer networks.</p></div><time>2021 — 2025</time></article>
         </div>
       </section>
 
       <section id="skills" aria-labelledby="skills-title">
-        <h2 id="skills-title">* skills</h2>
-        <p class="skill-list">Python · Java · TypeScript · JavaScript · Go · SQL · FastAPI · Spring Boot · Kafka · PostgreSQL · Redis · Docker · AWS · RAG · LLM orchestration · Agent memory</p>
+        <h2 id="skills-title">skills</h2>
+        <ul class="skill-list">
+          <li>Python</li>
+          <li>Java</li>
+          <li>TypeScript</li>
+          <li>JavaScript</li>
+          <li>Go</li>
+          <li>SQL</li>
+          <li>FastAPI</li>
+          <li>Spring Boot</li>
+          <li>Kafka</li>
+          <li>PostgreSQL</li>
+          <li>Redis</li>
+          <li>Docker</li>
+          <li>AWS</li>
+          <li>RAG</li>
+          <li>LLM orchestration</li>
+          <li>Agent memory</li>
+        </ul>
       </section>
 
       <section id="achievements" aria-labelledby="achievements-title">
-        <h2 id="achievements-title">* achievements</h2>
+        <h2 id="achievements-title">achievements</h2>
         <ul class="achievements">
           <li>Ranked 7th in IIT Jodhpur’s Department of Electrical Engineering.</li>
           <li>CodeChef 4★ (max rating 1810) and Codeforces Specialist (max rating 1475).</li>
           <li>Ranked 11th in the International Mathematics Olympiad, Science Olympiad Foundation.</li>
         </ul>
       </section>
-
-      <footer>© 2026 Paawan Karwa</footer>
     </main>
     <section class="game-modal" id="game-modal" role="dialog" aria-modal="true" aria-labelledby="game-title" hidden>
       <div class="game-window">

@@ -43,6 +43,27 @@ const shownMode = (page) =>
     return red + green + blue > 380 ? "light" : "dark";
   });
 
+// Visible text whose contrast with its background is below 4.5.
+const faintText = (page, selector) =>
+  page.evaluate((selector) => {
+    const rgb = (color) => color.match(/[\d.]+/g).map(Number);
+    const luminance = (color) => {
+      const [r, g, b] = rgb(color).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const background = (el) => {
+      const color = getComputedStyle(el).backgroundColor;
+      return rgb(color)[3] === 0 && el.parentElement ? background(el.parentElement) : color;
+    };
+    return [...document.querySelectorAll(selector)]
+      .filter((el) => el.checkVisibility() && [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()))
+      .map((el) => {
+        const [hi, lo] = [luminance(getComputedStyle(el).color), luminance(background(el))].sort((a, b) => b - a);
+        return { text: el.textContent.trim().slice(0, 30), ratio: (hi + 0.05) / (lo + 0.05) };
+      })
+      .filter(({ ratio }) => ratio < 4.5);
+  }, selector);
+
 const pageScrolls = (page) =>
   page.evaluate(() => {
     const { scrollHeight, scrollWidth } = document.documentElement;
@@ -181,25 +202,7 @@ test.describe("light and dark mode", () => {
       test(`text has enough contrast in ${mode} mode at ${width}x${height}`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: mode });
         await openAt(page, width, height);
-        const tooFaint = await page.evaluate(() => {
-          const rgb = (color) => color.match(/[\d.]+/g).map(Number);
-          const luminance = (color) => {
-            const [r, g, b] = rgb(color).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
-            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-          };
-          const background = (el) => {
-            const color = getComputedStyle(el).backgroundColor;
-            return rgb(color)[3] === 0 && el.parentElement ? background(el.parentElement) : color;
-          };
-          return [...document.querySelectorAll("main *")]
-            .filter((el) => el.checkVisibility() && [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()))
-            .map((el) => {
-              const [hi, lo] = [luminance(getComputedStyle(el).color), luminance(background(el))].sort((a, b) => b - a);
-              return { text: el.textContent.trim().slice(0, 30), ratio: (hi + 0.05) / (lo + 0.05) };
-            })
-            .filter(({ ratio }) => ratio < 4.5);
-        });
-        expect(tooFaint).toEqual([]);
+        expect(await faintText(page, "main *")).toEqual([]);
       });
     }
   }
@@ -229,11 +232,108 @@ test.describe("light and dark mode", () => {
     await themeSwitch(page).click();
     expect(await shownMode(page)).toBe("dark");
   });
+});
 
-  test("the game stays dark in light mode", async ({ page }) => {
-    await openAt(page, 1440, 780);
-    expect(await shownMode(page)).toBe("light");
+test.describe("the game's look", () => {
+  const openGameAt = async (page, width, height) => {
+    await openAt(page, width, height);
     await page.getByRole("button", { name: /Feeling bored/ }).click();
-    await expect(page.locator(".game-window")).toHaveCSS("background-color", "rgb(17, 17, 17)");
+    await expect(page.locator("#game-status")).toContainText("Bombs 3/3");
+  };
+
+  // "light" or "dark" for the game window, and how strongly the player stands out from the board (1 to 21).
+  const gameColors = (page) =>
+    page.evaluate(() => {
+      const rgb = (el) => getComputedStyle(el).backgroundColor.match(/[\d.]+/g).map(Number);
+      const luminance = (color) => {
+        const [r, g, b] = [...color].map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const board = document.getElementById("game-board");
+      const boardLight = luminance(rgb(board));
+      // The player starts at 50, 46 on the game's 100 by 50 grid, so look just above that point.
+      const pixels = board.getContext("2d").getImageData(board.width * 0.49, board.height * 0.87, board.width * 0.02, board.height * 0.04).data;
+      let contrast = 1;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 3] < 255) continue;
+        const [hi, lo] = [luminance(pixels.slice(i, i + 3)), boardLight].sort((a, b) => b - a);
+        contrast = Math.max(contrast, (hi + 0.05) / (lo + 0.05));
+      }
+      const [red, green, blue] = rgb(document.getElementById("game-modal"));
+      return { mode: red + green + blue > 380 ? "light" : "dark", contrast };
+    });
+
+  for (const mode of ["light", "dark"]) {
+    test(`follows ${mode} mode, and the player stands out`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: mode });
+      await openGameAt(page, 1440, 780);
+      const colors = await gameColors(page);
+      expect(colors.mode).toBe(mode);
+      expect(colors.contrast).toBeGreaterThan(4.5);
+    });
+
+    for (const [width, height] of [[1440, 780], [375, 812]]) {
+      test(`text has enough contrast in ${mode} mode at ${width}x${height}`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: mode });
+        await openGameAt(page, width, height);
+        expect(await faintText(page, "#game-modal *")).toEqual([]);
+      });
+    }
+  }
+
+  test("picks up a mode change the next time it opens", async ({ page }) => {
+    await openGameAt(page, 1440, 780);
+    await page.keyboard.press("p");
+    await themeSwitch(page).click();
+    await page.getByRole("button", { name: /Feeling bored/ }).click();
+    await expect(page.locator("#game-status")).toContainText("Bombs 3/3");
+    const colors = await gameColors(page);
+    expect(colors.mode).toBe("dark");
+    expect(colors.contrast).toBeGreaterThan(4.5);
   });
+
+  test("uses the page's fonts", async ({ page }) => {
+    await openGameAt(page, 1440, 780);
+    await expect(page.locator("#game-title")).toHaveCSS("font-family", /DynaPuff/);
+    await expect(page.locator("#game-status")).toHaveCSS("font-family", /Nunito/);
+    await expect(page.locator("#close-game kbd")).toHaveText("p");
+  });
+
+  for (const [width, height] of [[1440, 780], [1100, 600], [2560, 1300], [768, 1024], [650, 700], [812, 375], [375, 812], [320, 568]]) {
+    test(`fits a ${width}x${height} window`, async ({ page }) => {
+      await openGameAt(page, width, height);
+      await page.keyboard.press("b"); // the status is at its longest while a bomb refills
+      await expect(page.locator("#game-status")).toContainText("+1 in");
+      const problems = await page.evaluate(() => {
+        const parts = ["#game-title", "#game-status", "#close-game", "#game-board", "#game-help", ".game-bottom button"].map((part) => [part, document.querySelector(part).getBoundingClientRect()]);
+        const problems = [];
+        parts.forEach(([name, a], i) => {
+          if (a.top < 0 || a.left < 0 || a.bottom > innerHeight || a.right > innerWidth) problems.push(`${name} leaves the window`);
+          for (const [other, b] of parts.slice(i + 1)) {
+            if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) problems.push(`${name} overlaps ${other}`);
+          }
+        });
+        if (document.getElementById("game-board").clientHeight < innerHeight / 2) problems.push("the board is less than half the window");
+        return problems;
+      });
+      expect(problems).toEqual([]);
+    });
+  }
+
+  for (const [width, height] of [[1440, 780], [650, 700], [375, 812]]) {
+    test(`the last picture is not stretched after losing at ${width}x${height}, and r starts again`, async ({ page }) => {
+      await openGameAt(page, width, height);
+      await page.keyboard.press("b");
+      await expect(page.locator("#game-status")).toContainText("+1 in");
+      await page.evaluate(() => { game.enemies = [{ x: game.player.x, y: game.player.y - 1 }]; });
+      await expect(page.locator("#game-status")).toHaveText("Bombs 2/3 · Score 0");
+      const stretch = await page.evaluate(() => {
+        const board = document.getElementById("game-board");
+        return Math.abs(board.width / board.clientWidth - board.height / board.clientHeight);
+      });
+      expect(stretch).toBeLessThan(0.01);
+      await page.keyboard.press("r");
+      await expect(page.locator("#game-status")).toHaveText("Bombs 3/3 · Score 0");
+    });
+  }
 });

@@ -22,7 +22,7 @@ const keys = new Set();
 const maxBombs = 3;
 const bombRefillSeconds = 10;
 const decks = [[0, 100, 46], [12, 40, 36], [59, 88, 36], [36, 65, 26], [8, 31, 17], [69, 94, 17]];
-let game, frame, lastTime;
+let game, frame, lastTime, colors;
 let audioContext;
 
 function enableAudio() {
@@ -55,9 +55,16 @@ function playSound(kind) {
   oscillator.stop(now + sound.duration);
 }
 
+// The canvas can't use CSS variables, so read the current mode's colors from the page.
+function readColors() {
+  const style = getComputedStyle(document.documentElement);
+  return Object.fromEntries(["line", "chip", "heading", "text", "muted"].map(name => [name, style.getPropertyValue(`--${name}`)]));
+}
+
 function restartGame() {
   cancelAnimationFrame(frame);
   keys.clear();
+  colors = readColors();
   game = {
     player: { x: 50, y: 46, vy: 0, grounded: true, face: 1 },
     alive: true, bombs: maxBombs, nextBombAt: 0, kills: 0, time: 0, nextSpawn: 1, spawned: 0,
@@ -154,7 +161,48 @@ function step(dt) {
   }
 }
 
+function dot(x, y, radius, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function bar(x, y, width, height, corners, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.roundRect(x, y, width, height, corners);
+  ctx.fill();
+}
+
+// In both characters, look is where they face: -1 is left, 1 is right.
+function drawPlayer(x, feet, size, look) {
+  bar(x + (look > 0 ? 0.9 : -2.3) * size, feet - 1.35 * size, 1.4 * size, 0.55 * size, 0.2 * size, colors.heading);
+  bar(x - 1.3 * size, feet - 2.9 * size, 2.6 * size, 2.9 * size, [1.3 * size, 1.3 * size, 0.6 * size, 0.6 * size], colors.heading);
+  for (const eye of [-0.5, 0.5]) dot(x + (eye + look * 0.3) * size, feet - 1.75 * size, 0.32 * size, colors.chip);
+}
+
+function drawGhost(x, y, size, look) {
+  ctx.fillStyle = colors.chip;
+  ctx.strokeStyle = colors.text;
+  ctx.lineWidth = 0.28 * size;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.arc(x, y - 0.85 * size, 1.4 * size, Math.PI, 0);
+  // The wavy bottom edge, from right to left.
+  for (let i = 0; i <= 6; i++) ctx.lineTo(x + (1.4 - i * 2.8 / 6) * size, y + (i % 2 ? 0.35 : 0.85) * size);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  for (const eye of [-0.5, 0.5]) dot(x + (eye + look * 0.25) * size, y - 0.85 * size, 0.28 * size, colors.text);
+}
+
 function draw() {
+  // The status can change the height of the top bar, so update it before measuring the board.
+  const refill = game.alive && game.bombs < maxBombs
+    ? ` (+1 in ${Math.ceil(game.nextBombAt - game.time)}s)` : "";
+  hud.textContent = `Bombs ${game.bombs}/${maxBombs}${refill} · Score ${game.kills}`;
+
   const width = board.clientWidth, height = board.clientHeight;
   const ratio = Math.min(window.devicePixelRatio || 1, 2);
   if (board.width !== Math.round(width * ratio) || board.height !== Math.round(height * ratio)) {
@@ -163,32 +211,41 @@ function draw() {
   }
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, width, height);
-  const font = Math.max(9, Math.min(width / 58, height / 22));
-  ctx.font = 'bold ' + font + 'px monospace';
-  ctx.textBaseline = "middle";
-  ctx.textAlign = "center";
-  function glyph(text, x, y, color) {
-    ctx.fillStyle = color;
-    ctx.fillText(text, width * x / 100, height * y / 50);
-  }
+  // Turn grid positions into pixels. Everything is drawn in multiples of size, so shapes keep their proportions.
+  const px = x => width * x / 100, py = y => height * y / 50;
+  const size = Math.min(px(1.1), py(1));
+
+  dot(px(83), py(7.5), 3.6 * size, colors.line); // the moon
   for (const [from, to, y] of decks) {
-    const chars = Math.max(1, Math.floor((to - from) * width / (100 * ctx.measureText("=").width)));
-    glyph("=".repeat(chars), (from + to) / 2, y + 0.45, "#949283");
-    if (from > 0) glyph("|".padEnd(chars - 1, " ") + "|", (from + to) / 2, y + 1.6, "#59584f");
-  }
-  for (const e of game.enemies) glyph("<x>", e.x, e.y, "#b6b1a4");
-  for (const s of game.shots) glyph("-", s.x, s.y, "#fff");
-  for (const b of game.charges) glyph("o", b.x, b.y, "#fff");
-  for (const b of game.blasts) {
-    const radius = 12 * (1 - b.life / 0.3);
-    for (let i = 0; i < 16; i++) glyph("*", b.x + radius * Math.cos(i * Math.PI / 8), b.y + radius * Math.sin(i * Math.PI / 8), "#ebe1c7");
+    if (from === 0) {
+      bar(0, py(y), width, height, 0, colors.line);
+      bar(0, py(y), width, 0.5 * size, 0, colors.muted);
+      continue;
+    }
+    for (const leg of [from + 2.5, to - 2.5]) bar(px(leg) - 0.3 * size, py(y), 0.6 * size, 2.6 * size, 0.3 * size, colors.line);
+    bar(px(from), py(y), px(to - from), 1.3 * size, 0.65 * size, colors.muted);
   }
   const p = game.player;
-  glyph(p.face === 1 ? "@>" : "<@", p.x, p.y - 1, "#fff5df");
-  const refill = game.alive && game.bombs < maxBombs
-    ? ` (+1 in ${Math.ceil(game.nextBombAt - game.time)}s)` : "";
-  hud.textContent = `Bombs ${game.bombs}/${maxBombs}${refill} · Score ${game.kills}`;
-  if (!game.alive) glyph("GAME OVER  /  R to retry", 50, 9, "#fff5df");
+  for (const e of game.enemies) drawGhost(px(e.x), py(e.y), size, Math.sign(p.x - e.x));
+  for (const s of game.shots) bar(px(s.x) - 0.8 * size, py(s.y) - 0.25 * size, 1.6 * size, 0.5 * size, 0.25 * size, colors.heading);
+  for (const b of game.charges) {
+    dot(px(b.x), py(b.y), 0.75 * size, colors.heading);
+    dot(px(b.x) + 0.5 * size, py(b.y) - 0.75 * size, 0.25 * size, colors.muted);
+  }
+  for (const b of game.blasts) {
+    const radius = 12 * (1 - b.life / 0.3);
+    for (let i = 0; i < 16; i++) dot(px(b.x + radius * Math.cos(i * Math.PI / 8)), py(b.y + radius * Math.sin(i * Math.PI / 8)), (i % 2 ? 0.35 : 0.6) * size, colors.heading);
+  }
+  drawPlayer(px(p.x), py(p.y), size, p.face);
+  if (!game.alive) {
+    ctx.fillStyle = colors.heading;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `600 ${4 * size}px DynaPuff, sans-serif`;
+    ctx.fillText("Game over", width / 2, py(8));
+    ctx.font = `500 ${1.9 * size}px DynaPuff, sans-serif`;
+    ctx.fillText("Press r to try again", width / 2, py(12));
+  }
 }
 
 function tick(now) {

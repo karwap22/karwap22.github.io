@@ -337,3 +337,23 @@ test.describe("the game's look", () => {
     });
   }
 });
+
+// The game needs a keyboard, so it is only offered where the main pointer is a mouse or trackpad.
+test.describe("on touch devices", () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  for (const [device, width, height] of [["phone", 375, 812], ["phone on its side", 812, 375], ["tablet", 820, 1180], ["tablet on its side", 1180, 820]]) {
+    test(`a ${device} does not offer the game, and the page still fits`, async ({ page }) => {
+      await openAt(page, width, height);
+      await expect(page.locator("#open-game")).toBeHidden();
+      await expect(themeSwitch(page)).toBeVisible();
+      expect((await pageScrolls(page)).sideways).toBe(false);
+      expect(await layoutProblems(page).then((problems) => problems.filter((problem) => !problem.endsWith("leaves the window")))).toEqual([]);
+    });
+  }
+});
+
+test("a small laptop window still offers the game", async ({ page }) => {
+  await openAt(page, 600, 700);
+  await expect(page.locator("#open-game")).toBeVisible();
+});

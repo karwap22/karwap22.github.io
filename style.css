@@ -76,6 +76,9 @@ h3 { font-size: 1.06em; font-weight: 500; }
   .list time { grid-area: auto; order: -1; padding: 0; }
 }
 
+/* The game needs a keyboard, so phones and tablets don't offer it. */
+@media (pointer: coarse) { .bored-button { display: none; } }
+
 /* Night Shift: uses the same colors, so it follows light and dark mode. script.js reads them for the canvas. */
 .game-modal { position: fixed; inset: 0; z-index: 10; background: var(--bg); }
 .game-modal[hidden] { display: none; }

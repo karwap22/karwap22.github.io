@@ -8,6 +8,12 @@ document.addEventListener("keydown", (event) => {
   if (section && !event.repeat) document.querySelector(`nav a[href="#${section}"]`).click();
 });
 
+function switchTheme() {
+  const page = document.documentElement;
+  page.dataset.theme = page.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("theme", page.dataset.theme);
+}
+
 const modal = document.getElementById("game-modal");
 const board = document.getElementById("game-board");
 const hud = document.getElementById("game-status");

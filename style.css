@@ -76,14 +76,26 @@ h3 { font-size: 1.06em; font-weight: 500; }
   .list time { grid-area: auto; order: -1; padding: 0; }
 }
 
-/* Night Shift: always dark, whatever the mode. */
-.game-modal { display: grid; min-height: 100svh; background: #111; }.game-modal[hidden] { display: none; }.game-window { display: grid; grid-template-rows: auto 1fr auto; width: 100%; min-height: 100svh; background: #111; }.game-topbar, .game-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 28px; border-bottom: 1px solid #393936; color: #aaa; font: 12px "DM Mono", monospace; }.game-topbar p { margin: 0; }.game-topbar p span { color: #73736f; }.game-topbar button, .game-bottom button { border: 0; background: transparent; color: #aaa; cursor: pointer; font: inherit; }.game-topbar button { font-size: 25px; line-height: 12px; }.game-topbar button:hover, .game-bottom button:hover { color: #fff; }.game-bottom { border-top: 1px solid #393936; border-bottom: 0; }.game-bottom span { color: #73736f; }.game-window pre { display: grid; place-items: center; overflow: hidden; margin: 0; padding: 20px; color: #f2eee5; font: clamp(10px, 2.2vw, 28px)/1.3 "DM Mono"; letter-spacing: .05em; user-select: none; }.game-window pre:focus { outline: 1px solid #74746f; outline-offset: -10px; }
-@media (max-width: 600px) { .game-window pre { letter-spacing: 0; } .game-bottom span { font-size: 9px; } }
-.game-active section#game-modal { position: fixed; inset: 0; padding: 0; border: 0; z-index: 10; }
-#game-modal .game-window { min-height: 0; height: 100%; grid-template-rows: auto minmax(0, 1fr) auto; }
-#game-board { width: 100%; height: 100%; display: block; min-height: 0; outline-offset: -2px; }
-#game-modal .game-topbar button { font: inherit; }
-#game-status { color: #ddd8c9; text-align: center; }
+/* The game needs a keyboard, so phones and tablets don't offer it. */
+@media (pointer: coarse) { .bored-button { display: none; } }
+
+/* Night Shift: uses the same colors, so it follows light and dark mode. script.js reads them for the canvas. */
+.game-modal { position: fixed; inset: 0; z-index: 10; background: var(--bg); }
+.game-modal[hidden] { display: none; }
+.game-window { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .9em; height: 100%; padding: 1.2em clamp(14px, 2.8vw, 56px); font-size: 15px; }
+.game-topbar, .game-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5em 1em; }
+.game-window h2 { margin: 0; font-size: 1.7em; }
+.game-window button { display: flex; align-items: center; gap: .55em; padding: .5em .9em .5em .55em; border: 0; border-radius: .7em; background: var(--card); color: var(--heading); cursor: pointer; font: 500 1em DynaPuff, sans-serif; }
+.game-window button:hover { filter: brightness(1.08); }
+.game-window :focus-visible { outline: 3px solid var(--heading); outline-offset: 2px; }
+#game-status { padding: .35em 1em; border-radius: 99px; background: var(--card); color: var(--heading); font-weight: 800; }
+#game-help { color: var(--muted); font-size: .92em; font-weight: 700; }
+#game-board { display: block; width: 100%; height: 100%; border-radius: 1.1em; background: var(--card); }
+#game-board:focus-visible { outline-color: var(--line); outline-offset: 0; }
+@media (max-width: 600px) {
+  .game-topbar { display: grid; grid-template-columns: 1fr auto; }
+  #game-status { grid-area: 2 / 1 / 3 / 3; justify-self: start; }
+}
 
 /* Landscape windows: the whole portfolio fits on one screen. Smaller windows keep the scrolling page. */
 @media (min-width: 1100px) and (min-height: 600px) and (orientation: landscape) {

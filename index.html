@@ -22,7 +22,7 @@
       // Runs before the page is drawn, so the wrong colors never flash.
       document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     </script>
-    <link rel="stylesheet" href="style.css?v=portfolio-content" />
+    <link rel="stylesheet" href="style.css?v=blog-tab" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-WBERD70BZB"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -30,7 +30,7 @@
       gtag("js", new Date());
       gtag("config", "G-WBERD70BZB");
     </script>
-    <script src="script.js?v=portfolio-content" defer></script>
+    <script src="script.js?v=blog-tab" defer></script>
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"Person","name":"Paawan Karwa","url":"https://karwap22.github.io/","jobTitle":"Backend & AI Engineer","description":"Backend and AI engineer interested in building reliable systems, intelligent agents, and products that solve meaningful engineering problems.","knowsAbout":["Backend engineering","Distributed systems","AI agents","LLM orchestration","RAG"],"sameAs":["https://github.com/karwap22","https://www.linkedin.com/in/paawan-karwa"]}
     </script>
@@ -40,6 +40,7 @@
       <nav class="tabs" aria-label="Pages">
         <a href="/" aria-current="page"><kbd>1</kbd> Home</a>
         <a href="/projects/"><kbd>2</kbd> Projects</a>
+        <a href="/blog/"><kbd>3</kbd> Blog</a>
       </nav>
       <div class="actions">
         <button class="bored-button" id="open-game" type="button" onclick="openGame()">Feeling bored?<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11" /></svg></button>

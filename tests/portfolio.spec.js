@@ -1,5 +1,6 @@
 const { test, expect } = require("@playwright/test");
 
+const pages = ["/", "/projects/", "/blog/"];
 const sections = ["home", "experience", "skills", "achievements", "education", "contact"];
 
 test.beforeEach(async ({ page }) => {
@@ -242,12 +243,34 @@ test.describe("tabs", () => {
     await expect(currentTab(page)).toContainText("Home");
   });
 
-  test("there is no blog tab until there are posts", async ({ page }) => {
-    for (const path of ["/", "/projects/"]) {
+  test("are the same on every page, with the open page marked", async ({ page }) => {
+    for (const [i, path] of pages.entries()) {
       await openAt(page, 1440, 780, path);
-      await expect(page.locator(".tabs a")).toHaveCount(2);
+      await expect(page.locator(".tabs a")).toHaveText(["1 Home", "2 Projects", "3 Blog"]);
+      await expect(page.locator(".tabs a").nth(i)).toHaveAttribute("aria-current", "page");
+      await expect(currentTab(page)).toHaveCount(1);
     }
   });
+
+  test("key 3 opens the blog", async ({ page }) => {
+    await openAt(page, 1440, 780);
+    await page.keyboard.press("3");
+    await expect(page).toHaveURL(/\/blog\/$/);
+  });
+
+  for (const width of [320, 375]) {
+    test(`stay on one line with the mode switch on a ${width}px phone`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width, height: 700 }, hasTouch: true, isMobile: true });
+      const page = await context.newPage();
+      await page.route(/googletagmanager\.com|google-analytics\.com/, (route) => route.abort());
+      await openAt(page, width, 700, "/blog/");
+      const tabs = await page.locator(".tabs").boundingBox();
+      const button = await themeSwitch(page).boundingBox();
+      expect(button.y).toBeLessThan(tabs.y + tabs.height);
+      expect(await pageScrolls(page)).toMatchObject({ sideways: false });
+      await context.close();
+    });
+  }
 
   test("the chosen mode carries over to the other page", async ({ page }) => {
     await openAt(page, 1440, 780);
@@ -258,8 +281,8 @@ test.describe("tabs", () => {
   });
 });
 
-test("no link on either page is a dead end", async ({ page }) => {
-  for (const path of ["/", "/projects/"]) {
+test("no link on any page is a dead end", async ({ page }) => {
+  for (const path of pages) {
     await openAt(page, 1440, 780, path);
     const dead = await page.evaluate(() =>
       [...document.querySelectorAll("a")]
@@ -271,6 +294,42 @@ test("no link on either page is a dead end", async ({ page }) => {
     );
     expect(dead).toEqual([]);
   }
+});
+
+test.describe("blog page", () => {
+  test("says there are no posts yet, and points to the projects", async ({ page }) => {
+    await openAt(page, 1440, 780, "/blog/");
+    await expect(page).toHaveTitle("Blog | Paawan Karwa");
+    await expect(page.locator("h1")).toHaveText("Blog");
+    await expect(page.locator("main")).toContainText("No posts yet");
+    await expect(page.locator("main article")).toHaveCount(0);
+    await page.getByRole("link", { name: "Explore Projects" }).click();
+    await expect(page).toHaveURL(/\/projects\/$/);
+  });
+
+  for (const [width, height] of [[1280, 640], [1440, 780], [2560, 1300]]) {
+    test(`fits on one screen at ${width}x${height}`, async ({ page }) => {
+      await openAt(page, width, height, "/blog/");
+      expect(await pageScrolls(page)).toEqual({ down: false, sideways: false });
+      expect(await layoutProblems(page)).toEqual([]);
+    });
+  }
+
+  for (const mode of ["light", "dark"]) {
+    test(`text has enough contrast in ${mode} mode`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: mode });
+      await openAt(page, 1440, 780, "/blog/");
+      expect(await faintText(page, "main *, .topbar *")).toEqual([]);
+    });
+  }
+
+  test("the game opens and closes here too", async ({ page }) => {
+    await openAt(page, 1440, 780, "/blog/");
+    await page.getByRole("button", { name: /Feeling bored/ }).click();
+    await expect(page.locator("#game-status")).toContainText("Bombs 3/3");
+    await page.keyboard.press("p");
+    await expect(page.locator("#game-modal")).toBeHidden();
+  });
 });
 
 test.describe("projects page", () => {
@@ -363,7 +422,7 @@ test.describe("light and dark mode", () => {
   for (const mode of ["light", "dark"]) {
     test(`the accent color marks links and buttons, and nothing else, in ${mode} mode`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: mode });
-      for (const path of ["/", "/projects/"]) {
+      for (const path of pages) {
         await openAt(page, 1440, 780, path);
         const wrong = await page.evaluate(() => {
           const color = (el) => getComputedStyle(el).color;

@@ -249,7 +249,7 @@ test.describe("tabs", () => {
   test("are the same on every page, with the open page marked", async ({ page }) => {
     for (const [i, path] of pages.entries()) {
       await openAt(page, 1440, 780, path);
-      await expect(page.locator(".tabs a")).toHaveText(["1 Home", "2 Projects", "3 Blog"]);
+      await expect(page.locator(".tabs a")).toHaveText(["Home", "Projects", "Blogs"], { useInnerText: true });
       await expect(page.locator(".tabs a").nth(i)).toHaveAttribute("aria-current", "page");
       await expect(currentTab(page)).toHaveCount(1);
     }

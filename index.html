@@ -3,17 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Paawan Karwa is an AI engineer and backend developer building dependable agentic systems, LLM applications, and data platforms." />
+    <meta name="description" content="I build reliable backend systems and intelligent AI applications, working across distributed systems, agent orchestration, real-time communication, and scalable infrastructure." />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://karwap22.github.io/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://karwap22.github.io/" />
-    <meta property="og:title" content="Paawan Karwa | AI Engineer & Backend Developer" />
-    <meta property="og:description" content="AI engineer and backend developer building dependable agentic systems, LLM applications, and data platforms." />
+    <meta property="og:title" content="Paawan Karwa | Backend & AI Engineer" />
+    <meta property="og:description" content="I build reliable backend systems and intelligent AI applications, working across distributed systems, agent orchestration, real-time communication, and scalable infrastructure." />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Paawan Karwa | AI Engineer & Backend Developer" />
-    <meta name="twitter:description" content="AI engineer and backend developer building dependable agentic systems, LLM applications, and data platforms." />
-    <title>Paawan Karwa | AI Engineer & Backend Developer</title>
+    <meta name="twitter:title" content="Paawan Karwa | Backend & AI Engineer" />
+    <meta name="twitter:description" content="I build reliable backend systems and intelligent AI applications, working across distributed systems, agent orchestration, real-time communication, and scalable infrastructure." />
+    <title>Paawan Karwa | Backend & AI Engineer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&family=Nunito:wght@400..900&display=swap" rel="stylesheet" />
@@ -22,7 +22,7 @@
       // Runs before the page is drawn, so the wrong colors never flash.
       document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     </script>
-    <link rel="stylesheet" href="style.css?v=game-theme" />
+    <link rel="stylesheet" href="style.css?v=portfolio-content" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-WBERD70BZB"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -30,13 +30,17 @@
       gtag("js", new Date());
       gtag("config", "G-WBERD70BZB");
     </script>
-    <script src="script.js?v=game-theme" defer></script>
+    <script src="script.js?v=portfolio-content" defer></script>
     <script type="application/ld+json">
-      {"@context":"https://schema.org","@type":"Person","name":"Paawan Karwa","url":"https://karwap22.github.io/","jobTitle":"Software Engineer 2 - Data & AI","knowsAbout":["Agentic AI","LLM orchestration","RAG","Backend engineering"],"sameAs":["https://github.com/karwap22","https://www.linkedin.com/in/paawan-karwa"]}
+      {"@context":"https://schema.org","@type":"Person","name":"Paawan Karwa","url":"https://karwap22.github.io/","jobTitle":"Backend & AI Engineer","description":"Backend and AI engineer interested in building reliable systems, intelligent agents, and products that solve meaningful engineering problems.","knowsAbout":["Backend engineering","Distributed systems","AI agents","LLM orchestration","RAG"],"sameAs":["https://github.com/karwap22","https://www.linkedin.com/in/paawan-karwa"]}
     </script>
   </head>
   <body>
-    <main>
+    <header class="topbar">
+      <nav class="tabs" aria-label="Pages">
+        <a href="/" aria-current="page"><kbd>1</kbd> Home</a>
+        <a href="/projects/"><kbd>2</kbd> Projects</a>
+      </nav>
       <div class="actions">
         <button class="bored-button" id="open-game" type="button" onclick="openGame()">Feeling bored?<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11" /></svg></button>
         <button class="theme-switch" type="button" onclick="switchTheme()">
@@ -44,79 +48,106 @@
           <span class="to-light"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5" /></svg>Light mode</span>
         </button>
       </div>
-      <nav aria-label="Primary navigation">
+    </header>
+    <main>
+      <nav class="sections" aria-label="Sections">
         <a href="#home"><kbd>h</kbd> home</a>
-        <a href="#projects"><kbd>p</kbd> projects</a>
         <a href="#experience"><kbd>e</kbd> experience</a>
-        <a href="#education"><kbd>b</kbd> education</a>
         <a href="#skills"><kbd>s</kbd> skills</a>
         <a href="#achievements"><kbd>a</kbd> achievements</a>
+        <a href="#education"><kbd>b</kbd> education</a>
+        <a href="#contact"><kbd>c</kbd> contact</a>
       </nav>
 
-      <section id="home" class="intro" aria-labelledby="name">
-        <div class="title-line"><h1 id="name">Paawan Karwa</h1><span>Open to work</span></div>
-        <p class="role">AI Engineer &amp; Backend Developer</p>
-        <p class="location">Based in India</p>
-        <p>I’m an AI and backend engineer building dependable agentic systems and data platforms. I work with custom LLM orchestration, tool calling, RAG, streaming, and cloud-native backend services.</p>
-        <p>Currently building production AI agents at <strong>Accordion</strong> and experimenting with better technical interview experiences through <strong>Leet AI Interviewer</strong>.</p>
-        <p class="links">find me on <a href="https://github.com/karwap22" target="_blank" rel="noreferrer">github</a>, <a href="https://www.linkedin.com/in/paawan-karwa" target="_blank" rel="noreferrer">linkedin</a>, and <a href="mailto:paawankarwa22@gmail.com">email</a></p>
+      <section id="home" aria-labelledby="name">
+        <p class="status">Open to opportunities</p>
+        <p class="hello">Hello, I’m</p>
+        <h1 id="name">Paawan Karwa</h1>
+        <p class="role">Backend &amp; AI Engineer</p>
+        <p class="location">India</p>
+        <p class="headline">Building intelligent systems that solve real problems.</p>
+        <p class="summary">From scalable backend platforms to real-time AI agents, I enjoy designing and building systems that are reliable, useful, and technically challenging.</p>
+        <p class="buttons"><a class="button main" href="/projects/">Explore Projects</a> <a class="button" href="#experience">About Me</a></p>
       </section>
 
       <section id="experience" aria-labelledby="experience-title">
         <h2 id="experience-title">experience</h2>
         <div class="list">
-          <article><div><h3>Software Engineer 2 — Data &amp; AI</h3><p>Accordion</p><p class="detail">Production AI agents, custom orchestration, tool calling, memory, and guardrails.</p></div><time>Jul 2026 — Present</time></article>
-          <article><div><h3>Software Engineer — Data</h3><p>Accordion</p><p class="detail">Distributed ETL, authorization services, and ML-driven analytics at scale.</p></div><time>Jun 2025 — Jun 2026</time></article>
-          <article><div><h3>Software Engineer Intern</h3><p>Otsuka Holdings</p><p class="detail">GenAI patent intelligence with semantic search, RAG, and multilingual support.</p></div><time>May 2024 — Jul 2024</time></article>
-        </div>
-      </section>
-
-      <section id="projects" aria-labelledby="projects-title">
-        <h2 id="projects-title">selected project</h2>
-        <article class="project">
-          <h3>Leet AI Interviewer</h3>
-          <p>Real-time AI mock interviews for LeetCode with spoken interaction, live code editing, interview phase detection, and dynamic problem ingestion.</p>
-          <p class="meta">Web Audio · streaming STT/TTS · LLM agents · WebSockets</p>
-          <a class="project-link" href="https://mock-interview-7qh8.onrender.com" target="_blank" rel="noreferrer">view project<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11" /></svg></a>
-        </article>
-      </section>
-
-      <section id="education" aria-labelledby="education-title">
-        <h2 id="education-title">education</h2>
-        <div class="list">
-          <article><div><h3>B.Tech, Electrical Engineering</h3><p>Indian Institute of Technology Jodhpur</p><p class="detail">CGPA: 8.3/10 · Relevant coursework: data structures and algorithms, machine learning, and computer networks.</p></div><time>2021 — 2025</time></article>
+          <article>
+            <h3>Software Engineer 2 — Data &amp; AI</h3>
+            <time>July 2026 – Present</time>
+            <p>Accordion</p>
+            <p class="detail">Building production AI agents and backend systems, focusing on custom orchestration, tool execution, agent memory, and guardrails.</p>
+            <p class="tech">LLM orchestration · Tool calling · State management · Reliability</p>
+          </article>
+          <article>
+            <h3>Software Engineer — Data</h3>
+            <time>June 2025 – June 2026</time>
+            <p>Accordion</p>
+            <p class="detail">Designed and developed backend services, distributed data pipelines, authorization systems, and ML-driven analytics.</p>
+            <p class="tech">Distributed ETL · Java · Spring Boot · Kafka · Event-driven processing · Access control</p>
+          </article>
+          <article>
+            <h3>Software Engineer Intern</h3>
+            <time>May 2024 – July 2024</time>
+            <p>Otsuka Holdings</p>
+            <p class="detail">Developed a GenAI-powered patent intelligence platform using semantic search, RAG, and multilingual document processing.</p>
+            <p class="tech">GenAI applications · Retrieval-augmented generation · Document intelligence</p>
+          </article>
         </div>
       </section>
 
       <section id="skills" aria-labelledby="skills-title">
         <h2 id="skills-title">skills</h2>
-        <ul class="skill-list">
-          <li>Python</li>
-          <li>Java</li>
-          <li>TypeScript</li>
-          <li>JavaScript</li>
-          <li>Go</li>
-          <li>SQL</li>
-          <li>FastAPI</li>
-          <li>Spring Boot</li>
-          <li>Kafka</li>
-          <li>PostgreSQL</li>
-          <li>Redis</li>
-          <li>Docker</li>
-          <li>AWS</li>
-          <li>RAG</li>
-          <li>LLM orchestration</li>
-          <li>Agent memory</li>
-        </ul>
+        <div class="skill-groups">
+          <div>
+            <h3>Languages</h3>
+            <p><span>Python ·</span> <span>Java ·</span> <span>TypeScript ·</span> <span>JavaScript ·</span> <span>Go ·</span> <span>SQL</span></p>
+          </div>
+          <div>
+            <h3>Backend &amp; Infrastructure</h3>
+            <p><span>FastAPI ·</span> <span>Spring Boot ·</span> <span>Node.js ·</span> <span>Kafka ·</span> <span>PostgreSQL ·</span> <span>Redis ·</span> <span>Docker ·</span> <span>AWS</span></p>
+          </div>
+          <div>
+            <h3>AI Engineering</h3>
+            <p><span>RAG ·</span> <span>LLM Orchestration ·</span> <span>Tool Calling ·</span> <span>Agent Memory</span></p>
+          </div>
+          <div>
+            <h3>Engineering</h3>
+            <p><span>Distributed Systems ·</span> <span>Event-Driven Architecture ·</span> <span>REST APIs ·</span> <span>Real-Time Communication</span></p>
+          </div>
+        </div>
       </section>
 
       <section id="achievements" aria-labelledby="achievements-title">
         <h2 id="achievements-title">achievements</h2>
-        <ul class="achievements">
+        <ul>
           <li>Ranked 7th in IIT Jodhpur’s Department of Electrical Engineering.</li>
-          <li>CodeChef 4★ (max rating 1810) and Codeforces Specialist (max rating 1475).</li>
+          <li>CodeChef 4-star — Maximum rating 1810.</li>
+          <li>Codeforces Specialist — Maximum rating 1475.</li>
           <li>Ranked 11th in the International Mathematics Olympiad, Science Olympiad Foundation.</li>
         </ul>
+      </section>
+
+      <section id="education" aria-labelledby="education-title">
+        <h2 id="education-title">education</h2>
+        <div class="list">
+          <article>
+            <h3>Indian Institute of Technology Jodhpur</h3>
+            <time>2021–2025</time>
+            <p class="detail">B.Tech — Electrical Engineering</p>
+            <p>CGPA: 8.3/10</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="contact" aria-labelledby="contact-title">
+        <h2 id="contact-title">Have an interesting problem to solve?</h2>
+        <p>Always interested in building interesting products and solving challenging engineering problems.</p>
+        <div class="row">
+          <p class="links"><a href="https://github.com/karwap22" target="_blank" rel="noreferrer">GitHub</a> <a href="https://www.linkedin.com/in/paawan-karwa" target="_blank" rel="noreferrer">LinkedIn</a> <a href="mailto:paawankarwa22@gmail.com">Email</a></p>
+          <a class="button main" href="mailto:paawankarwa22@gmail.com">Get in touch<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11" /></svg></a>
+        </div>
       </section>
     </main>
     <section class="game-modal" id="game-modal" role="dialog" aria-modal="true" aria-labelledby="game-title" hidden>

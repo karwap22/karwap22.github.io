@@ -82,6 +82,10 @@ h3 { font-size: 1.06em; font-weight: 500; line-height: 1.2; }
 #achievements li + li { margin-top: .3em; }
 .links { display: flex; flex-wrap: wrap; gap: .2em 1em; }
 
+/* Blog page: one card in the middle until there are posts. */
+.blog section { display: grid; justify-items: center; align-content: center; gap: .7em; min-height: 18em; text-align: center; }
+.blog h2 { margin: 0; }
+
 /* Projects page: every card has a picture and text. */
 .project-cards .headline { margin-top: .2em; font-size: 1.15em; font-weight: 500; }
 .project-cards article { display: grid; gap: 1em; }
@@ -104,7 +108,8 @@ h3 { font-size: 1.06em; font-weight: 500; line-height: 1.2; }
 
 @media (max-width: 600px) {
   .tabs kbd { display: none; }
-  .tabs a { padding: .5em .85em; }
+  .tabs { gap: .1em; }
+  .tabs a { padding: .5em .6em; }
   /* Only the icon fits here. The label stays for screen readers. */
   .actions .theme-switch { padding: 11px; border-radius: 12px; font-size: 0; line-height: 0; }
   .theme-switch .icon { width: 20px; height: 20px; margin: 0; }
@@ -168,6 +173,8 @@ h3 { font-size: 1.06em; font-weight: 500; line-height: 1.2; }
   /* Nothing scrolls here, so the section links and shortcut keys dim the other sections instead. */
   main > section { transition: opacity .2s; }
   main:has(> section:not(#home):target) > section:not(:target) { opacity: .4; }
+
+  .blog { grid-template: auto auto / 1fr; align-content: start; }
 
   .project-cards { grid-template: auto repeat(2, minmax(0, 1fr)) / 1fr 1fr; gap: clamp(10px, 2vh, 26px); font-size: .94em; }
   .project-cards header { display: flex; align-items: baseline; justify-content: space-between; grid-column: 1 / -1; }

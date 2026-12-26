@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Blog by Paawan Karwa, Backend & AI Engineer." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://karwap22.github.io/blog/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://karwap22.github.io/blog/" />
+    <meta property="og:title" content="Blog | Paawan Karwa" />
+    <meta property="og:description" content="Blog by Paawan Karwa, Backend & AI Engineer." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Blog | Paawan Karwa" />
+    <meta name="twitter:description" content="Blog by Paawan Karwa, Backend & AI Engineer." />
+    <title>Blog | Paawan Karwa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&family=Nunito:wght@400..900&display=swap" rel="stylesheet" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Runs before the page is drawn, so the wrong colors never flash.
+      document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    </script>
+    <link rel="stylesheet" href="/style.css?v=blog-tab" />
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WBERD70BZB"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag("js", new Date());
+      gtag("config", "G-WBERD70BZB");
+    </script>
+    <script src="/script.js?v=blog-tab" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <nav class="tabs" aria-label="Pages">
+        <a href="/"><kbd>1</kbd> Home</a>
+        <a href="/projects/"><kbd>2</kbd> Projects</a>
+        <a href="/blog/" aria-current="page"><kbd>3</kbd> Blog</a>
+      </nav>
+      <div class="actions">
+        <button class="bored-button" id="open-game" type="button" onclick="openGame()">Feeling bored?<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11" /></svg></button>
+        <button class="theme-switch" type="button" onclick="switchTheme()">
+          <span class="to-dark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>Dark mode</span>
+          <span class="to-light"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5" /></svg>Light mode</span>
+        </button>
+      </div>
+    </header>
+    <main class="blog">
+      <header>
+        <h1>Blog</h1>
+      </header>
+      <section aria-labelledby="empty-title">
+        <h2 id="empty-title">No posts yet</h2>
+        <p>Until then, have a look at what I’ve built.</p>
+        <a class="button main" href="/projects/">Explore Projects</a>
+      </section>
+    </main>
+    <section class="game-modal" id="game-modal" role="dialog" aria-modal="true" aria-labelledby="game-title" hidden>
+      <div class="game-window">
+        <div class="game-topbar"><h2 id="game-title">Night Shift</h2><span id="game-status"></span><button id="close-game" type="button" aria-keyshortcuts="P" onclick="closeGame()"><kbd>p</kbd> Portfolio</button></div>
+        <canvas id="game-board" tabindex="0" aria-label="Night Shift platform survival game" aria-describedby="game-help"></canvas>
+        <div class="game-bottom"><span id="game-help">A/D or ←/→ move · W/↑ jump · Space fire · B bomb</span><button type="button" aria-keyshortcuts="R" onclick="restartGame()"><kbd>r</kbd> Restart</button></div>
+      </div>
+    </section>
+  </body>
+</html>

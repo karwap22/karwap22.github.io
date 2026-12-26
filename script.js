@@ -7,11 +7,17 @@ document.addEventListener("keydown", (event) => {
   if (keycap) keycap.closest("a").click();
 });
 
-function switchTheme() {
-  const page = document.documentElement;
-  page.dataset.theme = page.dataset.theme === "dark" ? "light" : "dark";
-  localStorage.setItem("theme", page.dataset.theme);
+// Marks the link of the section or project that is open. Without one in the address, that is the first.
+function markCurrentLink() {
+  const links = [...document.querySelectorAll("main nav a")];
+  const current = links.find((link) => link.hash === location.hash) || links[0];
+  for (const link of links) {
+    if (link === current) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  }
 }
+window.addEventListener("hashchange", markCurrentLink);
+markCurrentLink();
 
 const modal = document.getElementById("game-modal");
 const board = document.getElementById("game-board");
@@ -242,7 +248,7 @@ function draw() {
     ctx.textBaseline = "middle";
     ctx.font = `600 ${4 * size}px DynaPuff, sans-serif`;
     ctx.fillText("Game over", width / 2, py(8));
-    ctx.font = `500 ${1.9 * size}px DynaPuff, sans-serif`;
+    ctx.font = `600 ${1.9 * size}px Nunito, sans-serif`;
     ctx.fillText("Press r to try again", width / 2, py(12));
   }
 }

@@ -18,11 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&family=Nunito:wght@400..900&display=swap" rel="stylesheet" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script>
-      // Runs before the page is drawn, so the wrong colors never flash.
-      document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    </script>
-    <link rel="stylesheet" href="/style.css?v=resume-facts" />
+    <link rel="stylesheet" href="/style.css?v=calm-dark" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-WBERD70BZB"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -30,7 +26,7 @@
       gtag("js", new Date());
       gtag("config", "G-WBERD70BZB");
     </script>
-    <script src="/script.js?v=resume-facts" defer></script>
+    <script src="/script.js?v=calm-dark" defer></script>
   </head>
   <body>
     <header class="topbar">
@@ -41,19 +37,20 @@
       </nav>
       <div class="actions">
         <button class="bored-button" id="open-game" type="button" onclick="openGame()">Feeling bored?<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11" /></svg></button>
-        <button class="theme-switch" type="button" onclick="switchTheme()">
-          <span class="to-dark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>Dark mode</span>
-          <span class="to-light"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5" /></svg>Light mode</span>
-        </button>
       </div>
     </header>
-    <main class="project-cards">
+    <main class="projects">
       <header>
         <h1>Projects</h1>
-        <p class="headline">Building intelligent systems, from backend infrastructure to AI agents.</p>
+        <nav class="project-list" aria-label="Projects">
+          <a href="#leet-ai-interviewer" aria-current="true"><b>Leet AI Interviewer</b> An AI interviewer that feels like a real technical interview.</a>
+          <a href="#otsuka"><b>Otsuka GenAI Patent Intelligence</b> Making patent intelligence more accessible with GenAI.</a>
+          <a href="#ragi"><b>RAGi</b> Bringing retrieval-augmented generation to the browser.</a>
+          <a href="#movielens"><b>MovieLens Recommender</b></a>
+        </nav>
       </header>
 
-      <article>
+      <article class="view first" id="leet-ai-interviewer">
         <svg class="picture" viewBox="0 0 280 240" aria-hidden="true">
           <rect class="panel" x="10" y="14" width="108" height="212" rx="10" />
           <path class="line" d="M32 65h62M40 81h40M32 113h48M24 129h22M32 161h36M24 193h30" />
@@ -64,7 +61,6 @@
         </svg>
         <div>
           <h2>Leet AI Interviewer</h2>
-          <p class="tagline">An AI interviewer that feels like a real technical interview.</p>
           <p>A real-time AI mock interviewer for LeetCode that conducts spoken technical interviews, follows problem-solving progress, supports live code editing, and provides feedback on coding and communication. Voice replies take about 0.8–1 second.</p>
           <ul class="tags">
             <li>React</li>
@@ -78,7 +74,7 @@
         </div>
       </article>
 
-      <article>
+      <article class="view" id="otsuka">
         <svg class="picture" viewBox="0 0 280 240" aria-hidden="true">
           <rect class="panel" x="12" y="50" width="256" height="34" rx="17" /><circle class="lens" cx="32" cy="66" r="5" /><path class="lens" d="m36 70 5 5" /><path class="line" d="M54 67h96" />
           <rect class="panel" x="12" y="98" width="78" height="92" rx="8" /><rect class="panel" x="101" y="98" width="78" height="92" rx="8" /><rect class="panel" x="190" y="98" width="78" height="92" rx="8" />
@@ -87,7 +83,6 @@
         </svg>
         <div>
           <h2>Otsuka GenAI Patent Intelligence</h2>
-          <p class="tagline">Making patent intelligence more accessible with GenAI.</p>
           <p>A GenAI-powered patent intelligence platform with semantic search, retrieval-augmented question answering, and multilingual document understanding. Works across 1M+ patent documents and cut manual report preparation time by 90%.</p>
           <ul class="tags">
             <li>Python</li>
@@ -99,7 +94,7 @@
         </div>
       </article>
 
-      <article>
+      <article class="view" id="ragi">
         <svg class="picture" viewBox="0 0 280 240" aria-hidden="true">
           <rect class="panel" x="12" y="30" width="256" height="180" rx="12" /><path class="line bar" d="M24 42h232" /><circle class="dot" cx="28" cy="42" r="3.5" /><circle class="dot" cx="40" cy="42" r="3.5" /><circle class="dot" cx="52" cy="42" r="3.5" />
           <path class="line" d="M28 88h74M28 106h92M28 124h62M28 142h86M28 160h50" />
@@ -108,7 +103,6 @@
         </svg>
         <div>
           <h2>RAGi</h2>
-          <p class="tagline">Bringing retrieval-augmented generation to the browser.</p>
           <p>A browser extension that enables contextual question answering over webpage content using retrieval-augmented generation.</p>
           <ul class="tags">
             <li>JavaScript</li>
@@ -120,7 +114,7 @@
         </div>
       </article>
 
-      <article>
+      <article class="view" id="movielens">
         <svg class="picture" viewBox="0 0 280 240" aria-hidden="true">
           <rect class="answer" x="14" y="52" width="76" height="112" rx="8" /><rect class="poster" x="102" y="52" width="76" height="112" rx="8" /><rect class="poster" x="190" y="52" width="76" height="112" rx="8" />
           <text class="stars" x="52" y="186">★★★★★</text><text class="stars" x="140" y="186">★★★<tspan class="off">★★</tspan></text><text class="stars" x="228" y="186">★★★★<tspan class="off">★</tspan></text>

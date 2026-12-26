@@ -18,11 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&family=Nunito:wght@400..900&display=swap" rel="stylesheet" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <script>
-      // Runs before the page is drawn, so the wrong colors never flash.
-      document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    </script>
-    <link rel="stylesheet" href="style.css?v=resume-facts" />
+    <link rel="stylesheet" href="style.css?v=calm-dark" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-WBERD70BZB"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -30,7 +26,7 @@
       gtag("js", new Date());
       gtag("config", "G-WBERD70BZB");
     </script>
-    <script src="script.js?v=resume-facts" defer></script>
+    <script src="script.js?v=calm-dark" defer></script>
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"Person","name":"Paawan Karwa","url":"https://karwap22.github.io/","jobTitle":"Backend & AI Engineer","description":"Backend and AI engineer interested in building reliable systems, intelligent agents, and products that solve meaningful engineering problems.","knowsAbout":["Backend engineering","Distributed systems","AI agents","LLM orchestration","RAG"],"sameAs":["https://github.com/karwap22","https://www.linkedin.com/in/paawan-karwa"]}
     </script>
@@ -44,25 +40,11 @@
       </nav>
       <div class="actions">
         <button class="bored-button" id="open-game" type="button" onclick="openGame()">Feeling bored?<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11" /></svg></button>
-        <button class="theme-switch" type="button" onclick="switchTheme()">
-          <span class="to-dark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>Dark mode</span>
-          <span class="to-light"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5" /></svg>Light mode</span>
-        </button>
       </div>
     </header>
     <main>
-      <nav class="sections" aria-label="Sections">
-        <a href="#home"><kbd>h</kbd> home</a>
-        <a href="#experience"><kbd>e</kbd> experience</a>
-        <a href="#skills"><kbd>s</kbd> skills</a>
-        <a href="#achievements"><kbd>a</kbd> achievements</a>
-        <a href="#education"><kbd>b</kbd> education</a>
-        <a href="#contact"><kbd>c</kbd> contact</a>
-      </nav>
-
       <section id="home" aria-labelledby="name">
         <p class="status">Open to opportunities</p>
-        <p class="hello">Hello, I’m</p>
         <h1 id="name">Paawan Karwa</h1>
         <p class="role">Backend &amp; AI Engineer</p>
         <p class="location">India</p>
@@ -71,7 +53,15 @@
         <p class="buttons"><a class="button main" href="/projects/">Explore Projects</a> <a class="button" href="#experience">About Me</a></p>
       </section>
 
-      <section id="experience" aria-labelledby="experience-title">
+      <nav class="sections" aria-label="Sections">
+        <a href="#experience" aria-current="true"><kbd>e</kbd> experience</a>
+        <a href="#skills"><kbd>s</kbd> skills</a>
+        <a href="#achievements"><kbd>a</kbd> achievements</a>
+        <a href="#education"><kbd>b</kbd> education</a>
+        <a href="#contact"><kbd>c</kbd> contact</a>
+      </nav>
+
+      <section class="view first" id="experience" aria-labelledby="experience-title">
         <h2 id="experience-title">experience</h2>
         <div class="list">
           <article>
@@ -98,7 +88,7 @@
         </div>
       </section>
 
-      <section id="skills" aria-labelledby="skills-title">
+      <section class="view" id="skills" aria-labelledby="skills-title">
         <h2 id="skills-title">skills</h2>
         <div class="skill-groups">
           <div>
@@ -120,7 +110,7 @@
         </div>
       </section>
 
-      <section id="achievements" aria-labelledby="achievements-title">
+      <section class="view" id="achievements" aria-labelledby="achievements-title">
         <h2 id="achievements-title">achievements</h2>
         <ul>
           <li>Ranked 7th in IIT Jodhpur’s Department of Electrical Engineering.</li>
@@ -130,7 +120,7 @@
         </ul>
       </section>
 
-      <section id="education" aria-labelledby="education-title">
+      <section class="view" id="education" aria-labelledby="education-title">
         <h2 id="education-title">education</h2>
         <div class="list">
           <article>
@@ -142,7 +132,7 @@
         </div>
       </section>
 
-      <section id="contact" aria-labelledby="contact-title">
+      <section class="view" id="contact" aria-labelledby="contact-title">
         <h2 id="contact-title">Have an interesting problem to solve?</h2>
         <p>Always interested in building interesting products and solving challenging engineering problems.</p>
         <div class="row">

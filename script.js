@@ -1,11 +1,10 @@
-const shortcuts = { h: "home", p: "projects", e: "experience", b: "education", s: "skills", a: "achievements" };
-
+// Pressing a letter or number shown in the nav clicks its link.
 document.addEventListener("keydown", (event) => {
-  if (event.metaKey || event.ctrlKey || event.altKey || event.target.matches("input, textarea, select, [contenteditable='true']")) return;
+  if (event.metaKey || event.ctrlKey || event.altKey || event.repeat || event.target.matches("input, textarea, select, [contenteditable='true']")) return;
   if (!document.getElementById("game-modal").hidden) return;
 
-  const section = shortcuts[event.key.toLowerCase()];
-  if (section && !event.repeat) document.querySelector(`nav a[href="#${section}"]`).click();
+  const keycap = [...document.querySelectorAll("nav kbd")].find((kbd) => kbd.textContent === event.key.toLowerCase());
+  if (keycap) keycap.closest("a").click();
 });
 
 function switchTheme() {

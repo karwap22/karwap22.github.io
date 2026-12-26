@@ -1,6 +1,6 @@
 const { test, expect } = require("@playwright/test");
 
-const sections = ["home", "experience", "projects", "education", "skills", "achievements"];
+const sections = ["home", "experience", "skills", "achievements", "education", "contact"];
 
 test.beforeEach(async ({ page }) => {
   // Keep test runs out of the real Google Analytics numbers.
@@ -16,7 +16,7 @@ async function openAt(page, width, height, path = "/") {
 // Names of the page parts that overlap, spill out of their box, or leave the window.
 function layoutProblems(page) {
   return page.evaluate(() => {
-    const parts = [...document.querySelectorAll("main > section, main > nav, main > .actions")];
+    const parts = [...document.querySelectorAll(".topbar, main > *")];
     const name = (el) => el.id || el.className || el.tagName.toLowerCase();
     const problems = [];
     parts.forEach((el, i) => {
@@ -102,7 +102,7 @@ async function expectNothingDimmed(page) {
 }
 
 test.describe("landscape window", () => {
-  for (const [width, height] of [[1100, 600], [1280, 600], [1366, 650], [1440, 780], [1920, 950], [2560, 1300], [3440, 1300]]) {
+  for (const [width, height] of [[1280, 640], [1280, 720], [1366, 650], [1440, 780], [1536, 730], [1920, 950], [2560, 1300], [3440, 1300]]) {
     test(`fits on one screen in both modes at ${width}x${height}`, async ({ page }) => {
       await openAt(page, width, height);
       for (let mode = 0; mode < 2; mode++) {
@@ -114,9 +114,9 @@ test.describe("landscape window", () => {
   }
 
   test("job descriptions stay readable on a small laptop", async ({ page }) => {
-    await openAt(page, 1100, 600);
+    await openAt(page, 1280, 640);
     const size = await page.locator("#experience .detail").first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-    expect(size).toBeGreaterThanOrEqual(11.5);
+    expect(size).toBeGreaterThanOrEqual(13);
   });
 
   test("clicking a nav link highlights its section, and home clears it", async ({ page }) => {
@@ -130,7 +130,7 @@ test.describe("landscape window", () => {
 
   test("each shortcut key highlights its section, and h clears it", async ({ page }) => {
     await openAt(page, 1440, 780);
-    for (const [key, id] of Object.entries({ p: "projects", e: "experience", b: "education", s: "skills", a: "achievements" })) {
+    for (const [key, id] of Object.entries({ e: "experience", s: "skills", a: "achievements", b: "education", c: "contact" })) {
       await page.keyboard.press(key);
       await expectOnlyHighlighted(page, id);
     }
@@ -140,12 +140,12 @@ test.describe("landscape window", () => {
 });
 
 test.describe("small window", () => {
-  for (const [width, height] of [[320, 640], [375, 812], [600, 900], [700, 900], [844, 390], [1024, 768], [1099, 700], [1280, 599]]) {
+  for (const [width, height] of [[320, 640], [375, 812], [600, 900], [700, 900], [844, 390], [1024, 768], [1100, 600], [1279, 700], [1280, 639]]) {
     test(`scrolls down, with nav links and buttons apart, at ${width}x${height}`, async ({ page }) => {
       await openAt(page, width, height);
       expect(await pageScrolls(page)).toEqual({ down: true, sideways: false });
       const covered = await page.evaluate(() => {
-        const controls = [...document.querySelectorAll("nav a, main .actions button")];
+        const controls = [...document.querySelectorAll("nav a, .actions button")];
         return controls.flatMap((control, i) => {
           const a = control.getBoundingClientRect();
           return controls.slice(i + 1).filter((other) => {
@@ -170,9 +170,162 @@ test.describe("small window", () => {
   });
 });
 
-test("the role shows under the name", async ({ page }) => {
-  await openAt(page, 1440, 780);
-  await expect(page.locator("#home .role")).toHaveText("AI Engineer & Backend Developer");
+test.describe("home content", () => {
+  test("says who this is, in the page and in search results", async ({ page }) => {
+    await openAt(page, 1440, 780);
+    await expect(page.locator("h1")).toHaveText("Paawan Karwa");
+    await expect(page.locator("#home .role")).toHaveText("Backend & AI Engineer");
+    await expect(page).toHaveTitle("Paawan Karwa | Backend & AI Engineer");
+    for (const tag of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
+      await expect(page.locator(tag)).toHaveAttribute("content", "Paawan Karwa | Backend & AI Engineer");
+    }
+  });
+
+  test("shows every job, skill group, achievement and contact link", async ({ page }) => {
+    await openAt(page, 1440, 780);
+    await expect(page.locator("#experience article")).toHaveCount(3);
+    await expect(page.locator("#skills h3")).toHaveText(["Languages", "Backend & Infrastructure", "AI Engineering", "Engineering"]);
+    await expect(page.locator("#achievements li")).toHaveCount(4);
+    for (const [name, address] of [["GitHub", /^https:\/\/github\.com\/karwap22$/], ["LinkedIn", /^https:\/\/www\.linkedin\.com\//], ["Email", /^mailto:/], ["Get in touch", /^mailto:/]]) {
+      await expect(page.locator("#contact").getByRole("link", { name })).toHaveAttribute("href", address);
+    }
+  });
+
+  test("gives each job its dates and the points to emphasize", async ({ page }) => {
+    await openAt(page, 1440, 780);
+    await expect(page.locator("#experience time")).toHaveText(["July 2026 – Present", "June 2025 – June 2026", "May 2024 – July 2024"]);
+    await expect(page.locator("#education time")).toHaveText("2021–2025");
+    await expect(page.locator("#experience .tech")).toHaveText([
+      "LLM orchestration · Tool calling · State management · Reliability",
+      "Distributed ETL · Java · Spring Boot · Kafka · Event-driven processing · Access control",
+      "GenAI applications · Retrieval-augmented generation · Document intelligence",
+    ]);
+  });
+
+  test("uses the short introduction in the details for search engines", async ({ page }) => {
+    await openAt(page, 1440, 780);
+    const person = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    expect(person.description).toBe("Backend and AI engineer interested in building reliable systems, intelligent agents, and products that solve meaningful engineering problems.");
+  });
+
+  test("leaves the projects to their own page", async ({ page }) => {
+    await openAt(page, 1440, 780);
+    await expect(page.locator("#projects, .sections a[href*='projects']")).toHaveCount(0);
+    for (const name of ["Leet AI Interviewer", "Otsuka GenAI Patent Intelligence", "RAGi", "MovieLens"]) {
+      await expect(page.locator("main")).not.toContainText(name);
+    }
+  });
+
+  test("the two main buttons lead to the projects page and to experience", async ({ page }) => {
+    await openAt(page, 1440, 780);
+    await page.getByRole("link", { name: "About Me" }).click();
+    await expectOnlyHighlighted(page, "experience");
+    await page.getByRole("link", { name: "Explore Projects" }).click();
+    await expect(page).toHaveURL(/\/projects\/$/);
+  });
+});
+
+test.describe("tabs", () => {
+  const currentTab = (page) => page.locator('.tabs [aria-current="page"]');
+
+  test("lead to real pages, by click, number key and the back button", async ({ page }) => {
+    await openAt(page, 1440, 780);
+    await expect(currentTab(page)).toContainText("Home");
+    await page.locator(".tabs").getByRole("link", { name: "Projects" }).click();
+    await expect(page).toHaveURL(/\/projects\/$/);
+    await expect(currentTab(page)).toContainText("Projects");
+    await page.goBack();
+    await expect(currentTab(page)).toContainText("Home");
+    await page.keyboard.press("2");
+    await page.waitForURL(/\/projects\/$/); // waits for the page to finish loading, so its keys work
+    await page.keyboard.press("1");
+    await expect(currentTab(page)).toContainText("Home");
+  });
+
+  test("there is no blog tab until there are posts", async ({ page }) => {
+    for (const path of ["/", "/projects/"]) {
+      await openAt(page, 1440, 780, path);
+      await expect(page.locator(".tabs a")).toHaveCount(2);
+    }
+  });
+
+  test("the chosen mode carries over to the other page", async ({ page }) => {
+    await openAt(page, 1440, 780);
+    await themeSwitch(page).click();
+    await page.keyboard.press("2");
+    await page.waitForURL(/\/projects\/$/);
+    expect(await shownMode(page)).toBe("dark");
+  });
+});
+
+test("no link on either page is a dead end", async ({ page }) => {
+  for (const path of ["/", "/projects/"]) {
+    await openAt(page, 1440, 780, path);
+    const dead = await page.evaluate(() =>
+      [...document.querySelectorAll("a")]
+        .filter((a) => {
+          const address = a.getAttribute("href");
+          return !address || address === "#" || (address.startsWith("#") && !document.querySelector(address));
+        })
+        .map((a) => a.textContent),
+    );
+    expect(dead).toEqual([]);
+  }
+});
+
+test.describe("projects page", () => {
+  const names = ["Leet AI Interviewer", "Otsuka GenAI Patent Intelligence", "RAGi", "MovieLens Recommender"];
+  // Pictures whose drawing is bigger than their frame, so part of it is cut off.
+  const cutPictures = (page) => page.locator(".picture").evaluateAll((pictures) => pictures.filter((el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1).map((el) => el.className));
+
+  test("opens with the main headline", async ({ page }) => {
+    await openAt(page, 1440, 780, "/projects/");
+    await expect(page.locator("main .headline")).toHaveText("Building intelligent systems, from backend infrastructure to AI agents.");
+  });
+
+  for (const [width, height] of [[1280, 640], [1366, 650], [1440, 780], [1920, 950], [2560, 1300]]) {
+    test(`shows four cards of the same size on one screen at ${width}x${height}`, async ({ page }) => {
+      await openAt(page, width, height, "/projects/");
+      await expect(page.locator("main h2")).toHaveText(names);
+      const sizes = await page.locator("main article").evaluateAll((cards) => cards.map((card) => { const { width, height } = card.getBoundingClientRect(); return `${width.toFixed()}x${height.toFixed()}`; }));
+      expect(sizes).toHaveLength(4);
+      expect(new Set(sizes).size, sizes.join(", ")).toBe(1);
+      expect(await pageScrolls(page)).toEqual({ down: false, sideways: false });
+      expect(await layoutProblems(page)).toEqual([]);
+      expect(await cutPictures(page)).toEqual([]);
+    });
+  }
+
+  for (const [width, height] of [[320, 640], [375, 812], [820, 1180], [1100, 600]]) {
+    test(`scrolls, with nothing cut off, at ${width}x${height}`, async ({ page }) => {
+      await openAt(page, width, height, "/projects/");
+      expect(await pageScrolls(page)).toEqual({ down: true, sideways: false });
+      expect(await cutPictures(page)).toEqual([]);
+    });
+  }
+
+  for (const mode of ["light", "dark"]) {
+    test(`text has enough contrast in ${mode} mode`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: mode });
+      await openAt(page, 1440, 780, "/projects/");
+      expect(await faintText(page, "main *, .topbar *")).toEqual([]);
+    });
+  }
+
+  test("the game opens here too, and keys for Home's sections do nothing", async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await openAt(page, 1440, 780, "/projects/");
+    await page.keyboard.press("e");
+    await expect(page).toHaveURL(/\/projects\/$/);
+    await page.getByRole("button", { name: /Feeling bored/ }).click();
+    await expect(page.locator("#game-status")).toContainText("Bombs 3/3");
+    await page.keyboard.press("1"); // the page's own keys are off while the game is open
+    await page.keyboard.press("p");
+    await expect(page.locator("#game-modal")).toBeHidden();
+    await expect(page).toHaveURL(/\/projects\/$/);
+    expect(errors).toEqual([]);
+  });
 });
 
 test("the game opens, keeps its own keys, and closes back to the page", async ({ page }) => {
@@ -202,9 +355,26 @@ test.describe("light and dark mode", () => {
       test(`text has enough contrast in ${mode} mode at ${width}x${height}`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: mode });
         await openAt(page, width, height);
-        expect(await faintText(page, "main *")).toEqual([]);
+        expect(await faintText(page, "main *, .topbar *")).toEqual([]);
       });
     }
+  }
+
+  for (const mode of ["light", "dark"]) {
+    test(`the accent color marks links and buttons, and nothing else, in ${mode} mode`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: mode });
+      for (const path of ["/", "/projects/"]) {
+        await openAt(page, 1440, 780, path);
+        const wrong = await page.evaluate(() => {
+          const color = (el) => getComputedStyle(el).color;
+          const accent = getComputedStyle(document.querySelector(".tabs [aria-current]")).backgroundColor;
+          const plainLinks = [...document.querySelectorAll("main a:not(.button, .sections a)")].filter((el) => color(el) !== accent);
+          const accentText = [...document.querySelectorAll("main *, .topbar *")].filter((el) => color(el) === accent && !el.closest("a, button"));
+          return [...plainLinks, ...accentText].map((el) => el.textContent.trim().slice(0, 30));
+        });
+        expect(wrong).toEqual([]);
+      }
+    });
   }
 
   test("the switch changes the mode, and the choice beats the device setting after a reload", async ({ page }) => {

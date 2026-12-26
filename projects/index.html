@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Projects by Paawan Karwa: Leet AI Interviewer, Otsuka GenAI Patent Intelligence, RAGi, and MovieLens Recommender." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://karwap22.github.io/projects/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://karwap22.github.io/projects/" />
+    <meta property="og:title" content="Projects | Paawan Karwa" />
+    <meta property="og:description" content="Projects by Paawan Karwa: Leet AI Interviewer, Otsuka GenAI Patent Intelligence, RAGi, and MovieLens Recommender." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Projects | Paawan Karwa" />
+    <meta name="twitter:description" content="Projects by Paawan Karwa: Leet AI Interviewer, Otsuka GenAI Patent Intelligence, RAGi, and MovieLens Recommender." />
+    <title>Projects | Paawan Karwa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&family=Nunito:wght@400..900&display=swap" rel="stylesheet" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Runs before the page is drawn, so the wrong colors never flash.
+      document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    </script>
+    <link rel="stylesheet" href="/style.css?v=portfolio-content" />
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WBERD70BZB"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag("js", new Date());
+      gtag("config", "G-WBERD70BZB");
+    </script>
+    <script src="/script.js?v=portfolio-content" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <nav class="tabs" aria-label="Pages">
+        <a href="/"><kbd>1</kbd> Home</a>
+        <a href="/projects/" aria-current="page"><kbd>2</kbd> Projects</a>
+      </nav>
+      <div class="actions">
+        <button class="bored-button" id="open-game" type="button" onclick="openGame()">Feeling bored?<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11" /></svg></button>
+        <button class="theme-switch" type="button" onclick="switchTheme()">
+          <span class="to-dark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>Dark mode</span>
+          <span class="to-light"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5" /></svg>Light mode</span>
+        </button>
+      </div>
+    </header>
+    <main class="project-cards">
+      <header>
+        <h1>Projects</h1>
+        <p class="headline">Building intelligent systems, from backend infrastructure to AI agents.</p>
+      </header>
+
+      <article>
+        <svg class="picture" viewBox="0 0 280 240" aria-hidden="true">
+          <rect class="panel" x="10" y="14" width="108" height="212" rx="10" />
+          <path class="line" d="M32 65h62M40 81h40M32 113h48M24 129h22M32 161h36M24 193h30" />
+          <path class="line strong" d="M24 49h40M40 97h30M24 145h46M32 177h54" />
+          <rect class="panel" x="130" y="36" width="140" height="64" rx="12" /><text x="142" y="56">Can you walk<tspan x="142" dy="16">me through your</tspan><tspan x="142" dy="16">approach?</tspan></text>
+          <rect class="answer" x="150" y="110" width="120" height="48" rx="12" /><text class="on-answer" x="162" y="130">I’d start with<tspan x="162" dy="16">a hash map.</tspan></text>
+          <path class="line strong thin" d="M140 193v6M149 188v16M158 182v28M167 186v20M176 178v36M185 189v14M194 183v26M203 177v38M212 185v22M221 190v12M230 182v28M239 187v18M248 192v8M257 186v20" />
+        </svg>
+        <div>
+          <h2>Leet AI Interviewer</h2>
+          <p class="tagline">An AI interviewer that feels like a real technical interview.</p>
+          <p>A real-time AI mock interviewer for LeetCode that conducts spoken technical interviews, follows problem-solving progress, supports live code editing, and provides feedback on coding and communication.</p>
+          <ul class="tags">
+            <li>React</li>
+            <li>TypeScript</li>
+            <li>Node.js</li>
+            <li>WebSockets</li>
+            <li>Streaming STT/TTS</li>
+            <li>LLM orchestration</li>
+          </ul>
+          <a href="https://mock-interview-7qh8.onrender.com" target="_blank" rel="noreferrer">View Project<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11" /></svg></a>
+        </div>
+      </article>
+
+      <article>
+        <svg class="picture" viewBox="0 0 280 240" aria-hidden="true">
+          <rect class="panel" x="12" y="50" width="256" height="34" rx="17" /><circle class="lens" cx="32" cy="66" r="5" /><path class="lens" d="m36 70 5 5" /><path class="line" d="M54 67h96" />
+          <rect class="panel" x="12" y="98" width="78" height="92" rx="8" /><rect class="panel" x="101" y="98" width="78" height="92" rx="8" /><rect class="panel" x="190" y="98" width="78" height="92" rx="8" />
+          <path class="line" d="M25 117h38M25 135h50M25 171h42M114 117h32M114 153h50M114 171h24M203 117h48M203 135h34M203 153h50" />
+          <path class="line strong" d="M25 153h30M114 135h42M203 171h38" />
+        </svg>
+        <div>
+          <h2>Otsuka GenAI Patent Intelligence</h2>
+          <p class="tagline">Making patent intelligence more accessible with GenAI.</p>
+          <p>A GenAI-powered patent intelligence platform with semantic search, retrieval-augmented question answering, and multilingual document understanding.</p>
+          <ul class="tags">
+            <li>Python</li>
+            <li>FastAPI</li>
+            <li>React</li>
+            <li>RAG</li>
+            <li>Semantic Search</li>
+          </ul>
+        </div>
+      </article>
+
+      <article>
+        <svg class="picture" viewBox="0 0 280 240" aria-hidden="true">
+          <rect class="panel" x="12" y="30" width="256" height="180" rx="12" /><path class="line bar" d="M24 42h232" /><circle class="dot" cx="28" cy="42" r="3.5" /><circle class="dot" cx="40" cy="42" r="3.5" /><circle class="dot" cx="52" cy="42" r="3.5" />
+          <path class="line" d="M28 88h74M28 106h92M28 124h62M28 142h86M28 160h50" />
+          <rect class="bubble" x="136" y="74" width="120" height="48" rx="12" /><text x="148" y="94">What is this<tspan x="148" dy="16">page about?</tspan></text>
+          <rect class="answer" x="148" y="132" width="108" height="48" rx="12" /><text class="on-answer" x="160" y="152">Here’s a short<tspan x="160" dy="16">answer.</tspan></text>
+        </svg>
+        <div>
+          <h2>RAGi</h2>
+          <p class="tagline">Bringing retrieval-augmented generation to the browser.</p>
+          <p>A browser extension that enables contextual question answering over webpage content using retrieval-augmented generation.</p>
+          <ul class="tags">
+            <li>JavaScript</li>
+            <li>Browser APIs</li>
+            <li>RAG</li>
+            <li>Streaming</li>
+          </ul>
+          <a href="https://github.com/karwap22/RAGi" target="_blank" rel="noreferrer">View Project<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11" /></svg></a>
+        </div>
+      </article>
+
+      <article>
+        <svg class="picture" viewBox="0 0 280 240" aria-hidden="true">
+          <rect class="answer" x="14" y="52" width="76" height="112" rx="8" /><rect class="poster" x="102" y="52" width="76" height="112" rx="8" /><rect class="poster" x="190" y="52" width="76" height="112" rx="8" />
+          <text class="stars" x="52" y="186">★★★★★</text><text class="stars" x="140" y="186">★★★<tspan class="off">★★</tspan></text><text class="stars" x="228" y="186">★★★★<tspan class="off">★</tspan></text>
+        </svg>
+        <div>
+          <h2>MovieLens Recommender</h2>
+          <p>A recommendation system built using collaborative filtering and MovieLens datasets.</p>
+        </div>
+      </article>
+    </main>
+    <section class="game-modal" id="game-modal" role="dialog" aria-modal="true" aria-labelledby="game-title" hidden>
+      <div class="game-window">
+        <div class="game-topbar"><h2 id="game-title">Night Shift</h2><span id="game-status"></span><button id="close-game" type="button" aria-keyshortcuts="P" onclick="closeGame()"><kbd>p</kbd> Portfolio</button></div>
+        <canvas id="game-board" tabindex="0" aria-label="Night Shift platform survival game" aria-describedby="game-help"></canvas>
+        <div class="game-bottom"><span id="game-help">A/D or ←/→ move · W/↑ jump · Space fire · B bomb</span><button type="button" aria-keyshortcuts="R" onclick="restartGame()"><kbd>r</kbd> Restart</button></div>
+      </div>
+    </section>
+  </body>
+</html>

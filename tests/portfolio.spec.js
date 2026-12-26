@@ -203,6 +203,13 @@ test.describe("home content", () => {
     ]);
   });
 
+  test("shows the scale of the Accordion systems, and links the Codeforces profile", async ({ page }) => {
+    await openAt(page, 1440, 780);
+    await expect(page.locator("#experience article").nth(1)).toContainText("The ETL platform handles 1M+ records a day, and the authorization service serves 1,000+ enterprise clients.");
+    await expect(page.locator("#achievements").getByRole("link", { name: "Codeforces" })).toHaveAttribute("href", "https://codeforces.com/profile/lonelyTraveller");
+    await expect(page.locator("#achievements li").nth(2)).toHaveText("Codeforces Specialist — Maximum rating 1475.");
+  });
+
   test("uses the short introduction in the details for search engines", async ({ page }) => {
     await openAt(page, 1440, 780);
     const person = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
@@ -340,6 +347,12 @@ test.describe("projects page", () => {
   test("opens with the main headline", async ({ page }) => {
     await openAt(page, 1440, 780, "/projects/");
     await expect(page.locator("main .headline")).toHaveText("Building intelligent systems, from backend infrastructure to AI agents.");
+  });
+
+  test("gives the results for Leet AI Interviewer and Otsuka", async ({ page }) => {
+    await openAt(page, 1440, 780, "/projects/");
+    await expect(page.locator("main article").nth(0)).toContainText("Voice replies take about 0.8–1 second.");
+    await expect(page.locator("main article").nth(1)).toContainText("Works across 1M+ patent documents and cut manual report preparation time by 90%.");
   });
 
   for (const [width, height] of [[1280, 640], [1366, 650], [1440, 780], [1920, 950], [2560, 1300]]) {

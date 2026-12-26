@@ -1,99 +1,76 @@
-/* Colors: each mode sets the same names, and everything below uses only these.
+/* Colors: everything below uses only these.
    The accent is for links and buttons, plus the drawings on the projects page. */
 :root {
-  color-scheme: light;
-  --bg: #fbf9f5; --card: #f2eee7; --line: #dbd4c8; --chip: #fdfcfa;
-  --heading: #2a2623; --text: #46403b; --muted: #6f675f;
-  --accent: #a8441a; --accent-text: #fff; --key: #e2dbd0; --key-text: #2a2623;
-}
-[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #171412; --card: #231f1c; --line: #3f3731; --chip: #302a26;
-  --heading: #f4eee7; --text: #ddd5cd; --muted: #ab9f94;
-  --accent: #f39a68; --accent-text: #2a1207; --key: #39322d; --key-text: #f4eee7;
+  --bg: #1f2022; --card: #292a2d; --line: #3d3e42; --chip: #323337;
+  --heading: #e9e6e2; --text: #bfbcb8; --muted: #9b9893;
+  --accent: #d8a58a; --accent-text: #251710; --key: #313236; --key-text: #aaa7a2;
 }
 
-/* Both pages. This is the scrolling layout, for phones and small windows. */
+/* All pages. This is the scrolling layout, for phones and small windows. */
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 500 16px Nunito, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 500 16px/1.6 Nunito, sans-serif; }
 body.game-active > :not(.game-modal) { display: none; }
 h1, h2, h3, p, ul { margin: 0; }
-h1, h2, h3, .role, .headline, .button, .actions button, .tabs { color: var(--heading); font-family: DynaPuff, sans-serif; }
-a { color: var(--accent); font-weight: 800; text-decoration: underline 2px; text-underline-offset: 3px; }
-a:hover { text-decoration-thickness: 3px; }
-:focus-visible { outline: 3px solid var(--heading); outline-offset: 3px; border-radius: .4em; }
-.icon { width: .8em; height: .8em; margin-left: .3em; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-kbd { display: grid; place-items: center; width: 1.75em; height: 1.75em; border-radius: .45em; background: var(--key); color: var(--key-text); font: 700 .86em Nunito, sans-serif; }
+h1, h2, h3, .role, .headline { color: var(--heading); line-height: 1.35; }
+h1 { font: 600 2.7em/1.2 DynaPuff, sans-serif; }
+h2 { font-size: 1.4em; font-weight: 700; }
+h3 { font-size: 1.1em; font-weight: 700; }
+a { color: var(--accent); font-weight: 600; text-underline-offset: 4px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--heading); outline-offset: 4px; border-radius: .4em; }
+.icon { width: .75em; height: .75em; margin-left: .35em; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+kbd { display: grid; place-items: center; width: 1.75em; height: 1.75em; border-radius: .45em; background: var(--key); color: var(--key-text); font: 600 .76em Nunito, sans-serif; }
 
-/* Top bar: page tabs, game button and mode switch. */
+/* Top bar: page tabs and game button. */
 .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7em; max-width: 760px; margin: 0 auto; padding: 1.25em 1.25em 0; }
-.tabs { display: flex; gap: .3em; padding: .3em; border-radius: 1em; background: var(--card); }
-.tabs a { display: flex; align-items: center; gap: .5em; color: var(--heading); padding: .42em 1em .42em .5em; border-radius: .75em; font-weight: 500; text-decoration: none; }
-.tabs a[aria-current] { background: var(--accent); color: var(--accent-text); }
-.tabs a[aria-current] kbd { background: var(--accent-text); color: var(--accent); }
-.actions { display: flex; gap: .7em; }
-.actions button, .button { padding: .65em 1em; border: 0; border-radius: .7em; background: var(--card); cursor: pointer; font-size: 1em; font-weight: 500; text-decoration: none; white-space: nowrap; }
-.button { display: inline-block; }
-.actions button:hover, .button:hover { filter: brightness(1.08); }
-.actions .bored-button, .button.main { background: var(--accent); color: var(--accent-text); }
-.theme-switch .icon { width: .95em; height: .95em; margin: 0 .35em 0 0; vertical-align: -.12em; }
-[data-theme="dark"] .to-dark, :root:not([data-theme="dark"]) .to-light { display: none; }
+.tabs { display: flex; gap: .4em; margin-left: -.6em; }
+.tabs a { display: flex; align-items: center; gap: .55em; padding: .4em .9em .4em .6em; border-radius: .6em; color: var(--muted); text-decoration: none; }
+.tabs a:hover, .bored-button:hover { color: var(--heading); }
+.tabs a[aria-current] { background: var(--card); color: var(--heading); }
+.bored-button { padding: .4em 0; border: 0; background: none; color: var(--muted); cursor: pointer; font: 600 1em Nunito, sans-serif; }
+.button { display: inline-block; padding: .55em 1.05em; border-radius: .6em; background: var(--card); color: var(--heading); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.button.main { background: var(--accent); color: var(--accent-text); }
+.button:hover { filter: brightness(1.08); }
 
-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1em; max-width: 760px; margin: 0 auto; padding: 1.25em; line-height: 1.42; }
-main > section:not(#home), main > article { padding: 1.2em 1.35em; border-radius: 1.1em; background: var(--card); }
-h1 { font-size: 2.7em; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
-h2 { margin-bottom: .4em; font-size: 1.4em; font-weight: 600; line-height: 1.2; }
-h3 { font-size: 1.06em; font-weight: 500; line-height: 1.2; }
-.tagline { font-weight: 800; }
-.tech { color: var(--muted); font-size: .88em; font-weight: 700; }
-.tags { display: flex; flex-wrap: wrap; gap: .35em; padding: 0; list-style: none; }
-.tags li { padding: .12em .7em; border-radius: 99px; background: var(--chip); font-size: .85em; font-weight: 700; }
-.row { display: flex; align-items: center; justify-content: space-between; gap: .7em 1em; margin-top: .6em; }
-.row > a { flex: none; }
-.row .button { padding: .5em .9em; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75em; max-width: 760px; margin: 0 auto; padding: 2.5em 1.25em; }
+.view > h2 { margin-bottom: .8em; }
+.tech, .location, .status, .list p, .list time { color: var(--muted); font-size: .92em; }
 
 /* Home */
-.sections { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em 1em; }
-.sections a { display: flex; align-items: center; gap: .55em; color: var(--text); font-weight: 700; text-decoration: none; }
+.role { margin-top: .5em; font-size: 1.2em; font-weight: 600; }
+.headline { margin-top: 1.4em; font-size: 1.5em; font-weight: 600; text-wrap: balance; }
+.summary { margin-top: .8em; }
+.buttons { display: flex; flex-wrap: wrap; gap: .7em; margin-top: 1.7em; }
+/* The keys still work. They are left out here to keep the row short. */
+.sections kbd { display: none; }
+.sections { display: flex; flex-wrap: wrap; gap: .3em 1.6em; }
+.sections a { padding-bottom: .4em; border-bottom: 2px solid transparent; color: var(--muted); text-decoration: none; }
 .sections a:hover { color: var(--heading); }
-#home { padding: 1em 0; }
-.status { display: inline-block; padding: .3em .9em; border-radius: 99px; background: var(--card); font-size: .88em; font-weight: 800; }
-.hello { margin: .9em 0 .1em; color: var(--muted); font-size: 1.1em; font-weight: 800; }
-.role { margin-top: .5em; font-size: 1.22em; font-weight: 500; }
-.location { color: var(--muted); font-size: .92em; font-weight: 700; }
-.headline { margin-top: .75em; font-size: 1.55em; font-weight: 600; line-height: 1.2; }
-.summary { margin-top: .9em; line-height: 1.5; }
-.buttons { display: flex; flex-wrap: wrap; gap: .7em; margin-top: 1.2em; }
-.list article { display: grid; grid-template-columns: 1fr auto; gap: .1em 1em; padding: .7em 0; border-bottom: 2px dashed var(--line); }
-.list article:first-child { padding-top: 0; }
-.list article:last-child { padding-bottom: 0; border-bottom: 0; }
+.list { display: grid; gap: 1.8em; }
+.list article { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 1em; }
 .list p { grid-column: 1 / -1; }
-.list p, .list time { color: var(--muted); font-size: .92em; font-weight: 700; }
 .list time { white-space: nowrap; }
-.list .detail { color: var(--text); font-size: 1em; font-weight: 500; }
-.list .tech { font-size: .88em; }
-.skill-groups { display: grid; gap: .45em 1.2em; }
-.skill-groups h3 { font-size: 1em; }
-.skill-groups p { font-size: .95em; line-height: 1.33; }
+.list .detail { margin: .35em 0 .25em; color: var(--text); font-size: 1em; }
+.skill-groups { display: grid; gap: 1.6em 2.5em; }
 .skill-groups span { white-space: nowrap; }
-#achievements ul { padding-left: 1.2em; }
-#achievements li::marker { color: var(--heading); }
-#achievements li + li { margin-top: .3em; }
-.links { display: flex; flex-wrap: wrap; gap: .2em 1em; }
+#achievements ul { display: grid; gap: .8em; padding-left: 1.2em; }
+#achievements li::marker { color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1em; margin-top: 1.4em; }
+.links { display: flex; flex-wrap: wrap; gap: .2em 1.4em; }
 
-/* Blog page: one card in the middle until there are posts. */
-.blog section { display: grid; justify-items: center; align-content: center; gap: .7em; min-height: 18em; text-align: center; }
-.blog h2 { margin: 0; }
-
-/* Projects page: every card has a picture and text. */
-.project-cards .headline { margin-top: .2em; font-size: 1.15em; font-weight: 500; }
-.project-cards article { display: grid; gap: 1em; }
-.project-cards article > div { display: flex; flex-direction: column; align-items: flex-start; gap: .45em; }
-.project-cards h2 { margin: 0; }
-.picture { width: 100%; height: 15em; padding: .5em; border-radius: .8em; background: var(--chip); }
+/* Projects page: a list of names, then each project's picture and text. */
+.project-list { display: grid; gap: .4em; margin-top: 1.5em; }
+.project-list a { padding: .6em 1em; margin-left: -1em; border-radius: .7em; color: var(--muted); font-weight: 500; line-height: 1.45; text-decoration: none; }
+.project-list b { display: block; color: var(--text); font-size: 1.12em; font-weight: 700; }
+.project-list a:hover b { color: var(--heading); }
+.projects .view { display: grid; gap: 1.4em; }
+.projects .view > div { display: grid; justify-items: start; gap: .7em; }
+.tags { display: flex; flex-wrap: wrap; gap: .1em 1.2em; padding: 0; color: var(--muted); font-size: .92em; list-style: none; }
+.picture { width: 100%; height: 15em; padding: .8em; border-radius: .9em; background: var(--card); }
 .picture text { fill: var(--text); font: 700 11.5px Nunito, sans-serif; }
-.picture .panel, .picture .bubble { fill: var(--card); }
+.picture .panel, .picture .bubble, .picture .dot { fill: var(--bg); }
 .picture .bubble { stroke: var(--line); stroke-width: 1.5; }
 .picture .poster, .picture .off { fill: var(--line); }
 .picture .answer { fill: var(--accent); }
@@ -103,18 +80,16 @@ h3 { font-size: 1.06em; font-weight: 500; line-height: 1.2; }
 .picture .thin { stroke-width: 4; }
 .picture .lens { stroke-width: 2.5; }
 .picture .bar { stroke-width: 24; }
-.picture .dot { fill: var(--card); }
 .picture .stars { fill: var(--accent); font-size: 12px; text-anchor: middle; }
+
+/* Blog page: a short note until there are posts. */
+.blog section { display: grid; justify-items: start; gap: .5em; }
+.blog .button { margin-top: 1em; }
 
 @media (max-width: 600px) {
   .tabs kbd { display: none; }
   .tabs { gap: .1em; }
-  .tabs a { padding: .5em .6em; }
-  /* Only the icon fits here. The label stays for screen readers. */
-  .actions .theme-switch { padding: 11px; border-radius: 12px; font-size: 0; line-height: 0; }
-  .theme-switch .icon { width: 20px; height: 20px; margin: 0; }
-  .sections { grid-template-columns: 1fr 1fr; }
-  .row { flex-direction: column; align-items: flex-start; }
+  .tabs a { padding: .4em .7em; }
   /* Dates go under the job title, where there is no room beside it. */
   .list article { grid-template-columns: 1fr; }
 }
@@ -122,18 +97,17 @@ h3 { font-size: 1.06em; font-weight: 500; line-height: 1.2; }
 /* The game needs a keyboard, so phones and tablets don't offer it. */
 @media (pointer: coarse) { .bored-button { display: none; } }
 
-/* Night Shift: uses the same colors, so it follows light and dark mode. script.js reads them for the canvas. */
+/* Night Shift: uses the same colors. script.js reads them for the canvas. */
 .game-modal { position: fixed; inset: 0; z-index: 10; background: var(--bg); }
 .game-modal[hidden] { display: none; }
 .game-window { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .9em; height: 100%; padding: 1.2em clamp(14px, 2.8vw, 56px); font-size: 15px; }
 .game-topbar, .game-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5em 1em; }
-.game-window h2 { margin: 0; font-size: 1.7em; }
-.game-window button { display: flex; align-items: center; gap: .55em; padding: .5em .9em .5em .55em; border: 0; border-radius: .7em; background: var(--card); color: var(--heading); cursor: pointer; font: 500 1em DynaPuff, sans-serif; }
+#game-title { font: 600 1.7em/1.2 DynaPuff, sans-serif; }
+.game-window button { display: flex; align-items: center; gap: .55em; padding: .5em .9em .5em .55em; border: 0; border-radius: .6em; background: var(--card); color: var(--heading); cursor: pointer; font: 600 1em Nunito, sans-serif; }
 .game-window button:hover { filter: brightness(1.08); }
-.game-window :focus-visible { outline: 3px solid var(--heading); outline-offset: 2px; }
-#game-status { padding: .35em 1em; border-radius: 99px; background: var(--card); color: var(--heading); font-weight: 800; }
-#game-help { color: var(--muted); font-size: .92em; font-weight: 700; }
-#game-board { display: block; width: 100%; height: 100%; border-radius: 1.1em; background: var(--card); }
+#game-status { padding: .25em 1em; border-radius: 99px; background: var(--card); color: var(--heading); font-weight: 700; }
+#game-help { color: var(--muted); font-size: .92em; }
+#game-board { display: block; width: 100%; height: 100%; border-radius: .9em; background: var(--card); }
 #game-board:focus-visible { outline-color: var(--line); outline-offset: 0; }
 @media (max-width: 600px) {
   .game-topbar { display: grid; grid-template-columns: 1fr auto; }
@@ -142,44 +116,28 @@ h3 { font-size: 1.06em; font-weight: 500; line-height: 1.2; }
 
 /* Landscape windows: each page fits on one screen. Smaller windows keep the scrolling layout. */
 @media (min-width: 1280px) and (min-height: 640px) and (orientation: landscape) {
-  body { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100vh; height: 100svh; font-size: clamp(13px, min(1.09vw, 2.03vh), 36px); }
-  .topbar, main { width: 100%; max-width: none; padding: clamp(10px, 2vh, 26px) clamp(20px, 2.8vw, 56px); }
-  .topbar { padding-bottom: 0; }
+  body { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100vh; height: 100svh; font-size: clamp(14px, min(1.2vw, 2.2vh), 36px); }
+  .topbar, main { width: 100%; max-width: none; padding: 0 max(5vw, 50vw - 47em); }
+  .topbar { padding-top: 3.2vh; }
 
-  /* Left column: intro at the top, section links at the bottom. Then two columns of cards. */
-  main { grid-template: minmax(min-content, 1.25fr) minmax(min-content, 1fr) auto / .88fr 1.32fr 1.1fr; gap: clamp(8px, 1.4vh, 18px); }
-  #home { grid-area: 1 / 1 / 3 / 2; padding: 0 1em 0 0; }
-  .sections { grid-area: 2 / 1 / 4 / 2; grid-template-columns: 1fr 1fr; align-self: end; gap: .45em 1em; margin-right: 1em; }
-  #experience { grid-area: 1 / 2 / 3 / 3; }
-  #skills { grid-area: 1 / 3; }
-  #achievements { grid-area: 2 / 3; }
-  #education { grid-area: 3 / 2; }
-  #contact { grid-area: 3 / 3; }
-  main > section:not(#home) { padding: clamp(7px, 1.35vh, 24px) 1.25em; }
-  h1 { font-size: min(3.1em, 3.1vw); white-space: nowrap; }
-  h2 { margin-bottom: .3em; font-size: 1.3em; }
-  .headline { font-size: 1.5em; }
-  .skill-groups { grid-template-columns: 1fr 1.22fr; }
+  /* Left: who this is, or the list of projects. Right: one section or project at a time. */
+  main { grid-template: auto minmax(0, 1fr) / .8fr 1fr; gap: 0 7vw; padding-top: 8vh; padding-bottom: 3vh; }
+  #home, .projects header { grid-area: 1 / 1 / 3 / 2; }
+  h1 { font-size: 3.35em; white-space: nowrap; }
+  .sections { grid-area: 1 / 2; margin-bottom: 2.2em; }
+  .sections a[aria-current] { border-color: var(--accent); color: var(--heading); }
+  .project-list a[aria-current] { background: var(--card); }
+  .project-list a[aria-current] b { color: var(--heading); }
+  .view { grid-area: 2 / 2; }
+  .projects .view { grid-area: 1 / 2 / 3 / 3; align-content: start; }
+  main > .view:not(:target, .first), main:has(> .view:target) > .first:not(:target) { display: none; }
+  .view:not(#contact) > h2 { display: none; } /* The link above already says it. */
+  .skill-groups { grid-template-columns: 1fr 1.15fr; }
+  .picture { height: 39vh; }
+  .blog { grid-template: auto auto / 1fr; gap: 1.6em; align-content: start; }
+}
 
-  /* These cards are taller than their text, so spread it out evenly. */
-  #experience, #skills, #achievements { display: flex; flex-direction: column; }
-  #experience .list, .skill-groups, #achievements ul { flex: 1; }
-  #experience .list, #achievements ul { display: flex; flex-direction: column; justify-content: space-evenly; }
-  #experience article { flex: auto; align-content: center; padding: .4em 0; }
-  #experience h3 { font-size: 1.15em; }
-  #education h3 { font-size: 1em; }
-  #achievements li + li { margin-top: 0; }
-  .skill-groups { align-content: space-evenly; }
-
-  /* Nothing scrolls here, so the section links and shortcut keys dim the other sections instead. */
-  main > section { transition: opacity .2s; }
-  main:has(> section:not(#home):target) > section:not(:target) { opacity: .4; }
-
-  .blog { grid-template: auto auto / 1fr; align-content: start; }
-
-  .project-cards { grid-template: auto repeat(2, minmax(0, 1fr)) / 1fr 1fr; gap: clamp(10px, 2vh, 26px); font-size: .94em; }
-  .project-cards header { display: flex; align-items: baseline; justify-content: space-between; grid-column: 1 / -1; }
-  .project-cards article { grid-template-columns: .7fr 1fr; gap: 1.3em; padding: 1.1em; }
-  .project-cards article > div { justify-content: center; }
-  .picture { height: 100%; min-height: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .view { animation: appear .25s; }
+  @keyframes appear { from { opacity: 0; } }
 }

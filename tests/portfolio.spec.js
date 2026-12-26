@@ -1,7 +1,10 @@
 const { test, expect } = require("@playwright/test");
 
 const pages = ["/", "/projects/", "/blog/"];
-const sections = ["home", "experience", "skills", "achievements", "education", "contact"];
+const sections = ["experience", "skills", "achievements", "education", "contact"];
+const projects = ["leet-ai-interviewer", "otsuka", "ragi", "movielens"];
+// Every address that puts something different on one screen.
+const screens = [...sections.map((id) => `/#${id}`), ...projects.map((id) => `/projects/#${id}`), "/blog/"];
 
 test.beforeEach(async ({ page }) => {
   // Keep test runs out of the real Google Analytics numbers.
@@ -34,8 +37,6 @@ function layoutProblems(page) {
     return problems;
   });
 }
-
-const themeSwitch = (page) => page.getByRole("button", { name: /^(Dark|Light) mode$/ });
 
 // "light" or "dark", judged by the background color that is really on the page.
 const shownMode = (page) =>
@@ -83,33 +84,22 @@ const scrollToFinish = (page) =>
     }
   });
 
-const opacities = (page) =>
-  page.evaluate((ids) => Object.fromEntries(ids.map((id) => [id, Number(getComputedStyle(document.getElementById(id)).opacity)])), sections);
+// Which sections or projects are on screen, and which link is marked as the current one.
+const shownViews = (page) => page.locator("main > .view").evaluateAll((views) => views.filter((view) => view.checkVisibility()).map((view) => view.id));
+const markedLinks = (page) => page.locator("main nav [aria-current='true']").evaluateAll((links) => links.map((link) => link.hash.slice(1)));
 
-async function expectOnlyHighlighted(page, id) {
-  await expect(async () => {
-    const values = await opacities(page);
-    for (const section of sections) {
-      if (section === id) expect(values[section]).toBe(1);
-      else expect(values[section], `${section} is dimmed`).toBeLessThan(0.6);
-    }
-  }).toPass({ timeout: 3000 });
-}
-
-async function expectNothingDimmed(page) {
-  await expect(async () => {
-    expect(Object.values(await opacities(page))).toEqual(sections.map(() => 1));
-  }).toPass({ timeout: 3000 });
+async function expectOnlyShown(page, id) {
+  await expect.poll(() => shownViews(page)).toEqual([id]);
+  await expect.poll(() => markedLinks(page)).toEqual([id]);
 }
 
 test.describe("landscape window", () => {
   for (const [width, height] of [[1280, 640], [1280, 720], [1366, 650], [1440, 780], [1536, 730], [1920, 950], [2560, 1300], [3440, 1300]]) {
-    test(`fits on one screen in both modes at ${width}x${height}`, async ({ page }) => {
-      await openAt(page, width, height);
-      for (let mode = 0; mode < 2; mode++) {
-        expect(await pageScrolls(page)).toEqual({ down: false, sideways: false });
-        expect(await layoutProblems(page)).toEqual([]);
-        await themeSwitch(page).click();
+    test(`every section and project fits on one screen at ${width}x${height}`, async ({ page }) => {
+      for (const path of screens) {
+        await openAt(page, width, height, path);
+        expect(await pageScrolls(page), path).toEqual({ down: false, sideways: false });
+        expect(await layoutProblems(page), path).toEqual([]);
       }
     });
   }
@@ -117,26 +107,32 @@ test.describe("landscape window", () => {
   test("job descriptions stay readable on a small laptop", async ({ page }) => {
     await openAt(page, 1280, 640);
     const size = await page.locator("#experience .detail").first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-    expect(size).toBeGreaterThanOrEqual(13);
+    expect(size).toBeGreaterThanOrEqual(14);
   });
 
-  test("clicking a nav link highlights its section, and home clears it", async ({ page }) => {
+  test("Home starts with experience, and shows one section at a time", async ({ page }) => {
     await openAt(page, 1440, 780);
-    await expectNothingDimmed(page);
-    await page.getByRole("link", { name: "e experience" }).click();
-    await expectOnlyHighlighted(page, "experience");
-    await page.getByRole("link", { name: "h home" }).click();
-    await expectNothingDimmed(page);
-  });
-
-  test("each shortcut key highlights its section, and h clears it", async ({ page }) => {
-    await openAt(page, 1440, 780);
-    for (const [key, id] of Object.entries({ e: "experience", s: "skills", a: "achievements", b: "education", c: "contact" })) {
-      await page.keyboard.press(key);
-      await expectOnlyHighlighted(page, id);
+    await expectOnlyShown(page, "experience");
+    for (const id of sections) {
+      await page.locator("main nav").getByRole("link", { name: id }).click();
+      await expectOnlyShown(page, id);
+      await expect(page.locator("h1")).toBeVisible();
     }
-    await page.keyboard.press("h");
-    await expectNothingDimmed(page);
+    await page.goBack();
+    await expectOnlyShown(page, "education");
+  });
+
+  test("each shortcut key opens its section", async ({ page }) => {
+    await openAt(page, 1440, 780);
+    for (const [key, id] of Object.entries({ s: "skills", a: "achievements", b: "education", c: "contact", e: "experience" })) {
+      await page.keyboard.press(key);
+      await expectOnlyShown(page, id);
+    }
+  });
+
+  test("a link to a section opens that section", async ({ page }) => {
+    await openAt(page, 1440, 780, "/#contact");
+    await expectOnlyShown(page, "contact");
   });
 });
 
@@ -159,12 +155,12 @@ test.describe("small window", () => {
     });
   }
 
-  test("a shortcut key scrolls to its section every time, without dimming", async ({ page }) => {
+  test("a shortcut key scrolls to its section every time, with every section on the page", async ({ page }) => {
     await openAt(page, 375, 812);
     for (let press = 0; press < 2; press++) {
       await page.keyboard.press("e");
       await expect.poll(() => page.locator("#experience").evaluate((el) => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(5);
-      await expectNothingDimmed(page);
+      expect(await shownViews(page)).toEqual(sections);
       await scrollToFinish(page);
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     }
@@ -183,7 +179,7 @@ test.describe("home content", () => {
   });
 
   test("shows every job, skill group, achievement and contact link", async ({ page }) => {
-    await openAt(page, 1440, 780);
+    await openAt(page, 1440, 780, "/#contact");
     await expect(page.locator("#experience article")).toHaveCount(3);
     await expect(page.locator("#skills h3")).toHaveText(["Languages", "Backend & Infrastructure", "AI Engineering", "Engineering"]);
     await expect(page.locator("#achievements li")).toHaveCount(4);
@@ -204,7 +200,7 @@ test.describe("home content", () => {
   });
 
   test("shows the scale of the Accordion systems, and links the Codeforces profile", async ({ page }) => {
-    await openAt(page, 1440, 780);
+    await openAt(page, 1440, 780, "/#achievements");
     await expect(page.locator("#experience article").nth(1)).toContainText("The ETL platform handles 1M+ records a day, and the authorization service serves 1,000+ enterprise clients.");
     await expect(page.locator("#achievements").getByRole("link", { name: "Codeforces" })).toHaveAttribute("href", "https://codeforces.com/profile/lonelyTraveller");
     await expect(page.locator("#achievements li").nth(2)).toHaveText("Codeforces Specialist — Maximum rating 1475.");
@@ -218,16 +214,16 @@ test.describe("home content", () => {
 
   test("leaves the projects to their own page", async ({ page }) => {
     await openAt(page, 1440, 780);
-    await expect(page.locator("#projects, .sections a[href*='projects']")).toHaveCount(0);
+    await expect(page.locator("#projects, main nav a[href*='projects']")).toHaveCount(0);
     for (const name of ["Leet AI Interviewer", "Otsuka GenAI Patent Intelligence", "RAGi", "MovieLens"]) {
       await expect(page.locator("main")).not.toContainText(name);
     }
   });
 
   test("the two main buttons lead to the projects page and to experience", async ({ page }) => {
-    await openAt(page, 1440, 780);
+    await openAt(page, 1440, 780, "/#skills");
     await page.getByRole("link", { name: "About Me" }).click();
-    await expectOnlyHighlighted(page, "experience");
+    await expectOnlyShown(page, "experience");
     await page.getByRole("link", { name: "Explore Projects" }).click();
     await expect(page).toHaveURL(/\/projects\/$/);
   });
@@ -266,26 +262,17 @@ test.describe("tabs", () => {
   });
 
   for (const width of [320, 375]) {
-    test(`stay on one line with the mode switch on a ${width}px phone`, async ({ browser }) => {
+    test(`stay on one line on a ${width}px phone`, async ({ browser }) => {
       const context = await browser.newContext({ viewport: { width, height: 700 }, hasTouch: true, isMobile: true });
       const page = await context.newPage();
       await page.route(/googletagmanager\.com|google-analytics\.com/, (route) => route.abort());
       await openAt(page, width, 700, "/blog/");
-      const tabs = await page.locator(".tabs").boundingBox();
-      const button = await themeSwitch(page).boundingBox();
-      expect(button.y).toBeLessThan(tabs.y + tabs.height);
+      const tops = await page.locator(".tabs a").evaluateAll((tabs) => tabs.map((tab) => tab.getBoundingClientRect().top));
+      expect(new Set(tops).size).toBe(1);
       expect(await pageScrolls(page)).toMatchObject({ sideways: false });
       await context.close();
     });
   }
-
-  test("the chosen mode carries over to the other page", async ({ page }) => {
-    await openAt(page, 1440, 780);
-    await themeSwitch(page).click();
-    await page.keyboard.press("2");
-    await page.waitForURL(/\/projects\/$/);
-    expect(await shownMode(page)).toBe("dark");
-  });
 });
 
 test("no link on any page is a dead end", async ({ page }) => {
@@ -314,22 +301,6 @@ test.describe("blog page", () => {
     await expect(page).toHaveURL(/\/projects\/$/);
   });
 
-  for (const [width, height] of [[1280, 640], [1440, 780], [2560, 1300]]) {
-    test(`fits on one screen at ${width}x${height}`, async ({ page }) => {
-      await openAt(page, width, height, "/blog/");
-      expect(await pageScrolls(page)).toEqual({ down: false, sideways: false });
-      expect(await layoutProblems(page)).toEqual([]);
-    });
-  }
-
-  for (const mode of ["light", "dark"]) {
-    test(`text has enough contrast in ${mode} mode`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: mode });
-      await openAt(page, 1440, 780, "/blog/");
-      expect(await faintText(page, "main *, .topbar *")).toEqual([]);
-    });
-  }
-
   test("the game opens and closes here too", async ({ page }) => {
     await openAt(page, 1440, 780, "/blog/");
     await page.getByRole("button", { name: /Feeling bored/ }).click();
@@ -344,9 +315,25 @@ test.describe("projects page", () => {
   // Pictures whose drawing is bigger than their frame, so part of it is cut off.
   const cutPictures = (page) => page.locator(".picture").evaluateAll((pictures) => pictures.filter((el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1).map((el) => el.className));
 
-  test("opens with the main headline", async ({ page }) => {
+  test("lists all four projects, and shows one at a time", async ({ page }) => {
     await openAt(page, 1440, 780, "/projects/");
-    await expect(page.locator("main .headline")).toHaveText("Building intelligent systems, from backend infrastructure to AI agents.");
+    await expect(page.locator("main nav b")).toHaveText(names);
+    await expect(page.locator("main article h2")).toHaveText(names);
+    await expectOnlyShown(page, projects[0]);
+    for (const [i, id] of projects.entries()) {
+      await page.locator("main nav").getByRole("link", { name: names[i] }).click();
+      await expectOnlyShown(page, id);
+    }
+  });
+
+  test("gives every project but MovieLens its tagline", async ({ page }) => {
+    await openAt(page, 1440, 780, "/projects/");
+    await expect(page.locator("main nav a")).toHaveText([
+      /An AI interviewer that feels like a real technical interview\.$/,
+      /Making patent intelligence more accessible with GenAI\.$/,
+      /Bringing retrieval-augmented generation to the browser\.$/,
+      /^\s*MovieLens Recommender\s*$/,
+    ]);
   });
 
   test("gives the results for Leet AI Interviewer and Otsuka", async ({ page }) => {
@@ -356,15 +343,15 @@ test.describe("projects page", () => {
   });
 
   for (const [width, height] of [[1280, 640], [1366, 650], [1440, 780], [1920, 950], [2560, 1300]]) {
-    test(`shows four cards of the same size on one screen at ${width}x${height}`, async ({ page }) => {
-      await openAt(page, width, height, "/projects/");
-      await expect(page.locator("main h2")).toHaveText(names);
-      const sizes = await page.locator("main article").evaluateAll((cards) => cards.map((card) => { const { width, height } = card.getBoundingClientRect(); return `${width.toFixed()}x${height.toFixed()}`; }));
-      expect(sizes).toHaveLength(4);
+    test(`shows every picture whole and at the same size at ${width}x${height}`, async ({ page }) => {
+      const sizes = [];
+      for (const id of projects) {
+        await openAt(page, width, height, `/projects/#${id}`);
+        const { width: w, height: h } = await page.locator(`#${id} .picture`).boundingBox();
+        sizes.push(`${w.toFixed()}x${h.toFixed()}`);
+        expect(await cutPictures(page)).toEqual([]);
+      }
       expect(new Set(sizes).size, sizes.join(", ")).toBe(1);
-      expect(await pageScrolls(page)).toEqual({ down: false, sideways: false });
-      expect(await layoutProblems(page)).toEqual([]);
-      expect(await cutPictures(page)).toEqual([]);
     });
   }
 
@@ -372,15 +359,8 @@ test.describe("projects page", () => {
     test(`scrolls, with nothing cut off, at ${width}x${height}`, async ({ page }) => {
       await openAt(page, width, height, "/projects/");
       expect(await pageScrolls(page)).toEqual({ down: true, sideways: false });
+      expect(await shownViews(page)).toEqual(projects);
       expect(await cutPictures(page)).toEqual([]);
-    });
-  }
-
-  for (const mode of ["light", "dark"]) {
-    test(`text has enough contrast in ${mode} mode`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: mode });
-      await openAt(page, 1440, 780, "/projects/");
-      expect(await faintText(page, "main *, .topbar *")).toEqual([]);
     });
   }
 
@@ -411,68 +391,67 @@ test("the game opens, keeps its own keys, and closes back to the page", async ({
   await page.keyboard.press("p");
   await expect(page.locator("#game-modal")).toBeHidden();
   await expect(page.locator("#open-game")).toBeFocused();
-  await expectNothingDimmed(page);
 });
 
-test.describe("light and dark mode", () => {
-  for (const mode of ["light", "dark"]) {
-    test(`starts in ${mode} mode when the device is set to ${mode}`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: mode });
-      await openAt(page, 1440, 780);
-      expect(await shownMode(page)).toBe(mode);
-      await expect(themeSwitch(page)).toHaveText(mode === "light" ? "Dark mode" : "Light mode", { useInnerText: true });
-    });
-
-    for (const [width, height] of [[1440, 780], [375, 812]]) {
-      test(`text has enough contrast in ${mode} mode at ${width}x${height}`, async ({ page }) => {
-        await page.emulateMedia({ colorScheme: mode });
-        await openAt(page, width, height);
-        expect(await faintText(page, "main *, .topbar *")).toEqual([]);
-      });
+test.describe("dark mode", () => {
+  test("is the only mode, whatever the device setting or an earlier choice", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.addInitScript(() => localStorage.setItem("theme", "light")); // left over from when there was a switch
+    for (const path of pages) {
+      await openAt(page, 1440, 780, path);
+      expect(await shownMode(page), path).toBe("dark");
+      await expect(page.locator("html")).toHaveCSS("color-scheme", "dark"); // dark scrollbars too
+      await expect(page.getByRole("button", { name: /mode/i })).toHaveCount(0);
     }
-  }
+  });
 
-  for (const mode of ["light", "dark"]) {
-    test(`the accent color marks links and buttons, and nothing else, in ${mode} mode`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: mode });
-      for (const path of pages) {
-        await openAt(page, 1440, 780, path);
-        const wrong = await page.evaluate(() => {
-          const color = (el) => getComputedStyle(el).color;
-          const accent = getComputedStyle(document.querySelector(".tabs [aria-current]")).backgroundColor;
-          const plainLinks = [...document.querySelectorAll("main a:not(.button, .sections a)")].filter((el) => color(el) !== accent);
-          const accentText = [...document.querySelectorAll("main *, .topbar *")].filter((el) => color(el) === accent && !el.closest("a, button"));
-          return [...plainLinks, ...accentText].map((el) => el.textContent.trim().slice(0, 30));
-        });
-        expect(wrong).toEqual([]);
+  test("does not wait for the script, so light colors never flash", async ({ page }) => {
+    await page.route(/\/script\.js/, (route) => route.abort());
+    await page.emulateMedia({ colorScheme: "light" });
+    await openAt(page, 1440, 780);
+    expect(await shownMode(page)).toBe("dark");
+  });
+
+  for (const [width, height] of [[1440, 780], [375, 812]]) {
+    test(`text has enough contrast at ${width}x${height}`, async ({ page }) => {
+      for (const path of screens) {
+        await openAt(page, width, height, path);
+        expect(await faintText(page, "main *, .topbar *"), path).toEqual([]);
       }
     });
   }
 
-  test("the switch changes the mode, and the choice beats the device setting after a reload", async ({ page }) => {
+  test("the background is a dark grey, not black and not tinted", async ({ page }) => {
     await openAt(page, 1440, 780);
-    await themeSwitch(page).click();
-    expect(await shownMode(page)).toBe("dark");
-    await page.reload();
-    expect(await shownMode(page)).toBe("dark");
-    await themeSwitch(page).click();
-    await page.emulateMedia({ colorScheme: "dark" });
-    await page.reload();
-    expect(await shownMode(page)).toBe("light");
+    const channels = await page.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number));
+    expect(Math.min(...channels)).toBeGreaterThanOrEqual(26);
+    expect(Math.max(...channels)).toBeLessThanOrEqual(44);
+    expect(Math.max(...channels) - Math.min(...channels)).toBeLessThanOrEqual(4);
   });
 
-  test("the mode is set before the main script loads, so the wrong colors never flash", async ({ page }) => {
-    await page.route(/\/script\.js/, (route) => route.abort());
-    await page.emulateMedia({ colorScheme: "dark" });
-    await openAt(page, 1440, 780);
-    await expect(themeSwitch(page)).toHaveText("Light mode", { useInnerText: true });
-    expect(await shownMode(page)).toBe("dark");
+  test("only the name and the page titles use the playful font", async ({ page }) => {
+    for (const path of pages) {
+      await openAt(page, 1440, 780, path);
+      const playful = await page.evaluate(() => [...document.querySelectorAll("body *")].filter((el) => getComputedStyle(el).fontFamily.includes("DynaPuff")).map((el) => el.id || el.tagName));
+      expect(playful, path).toEqual([path === "/" ? "name" : "H1", "game-title"]);
+    }
   });
 
-  test("the switch works on a phone", async ({ page }) => {
-    await openAt(page, 375, 812);
-    await themeSwitch(page).click();
-    expect(await shownMode(page)).toBe("dark");
+  test("the accent color marks links and buttons, and nothing else", async ({ page }) => {
+    for (const path of pages) {
+      await openAt(page, 1440, 780, path);
+      const wrong = await page.evaluate(() => {
+        const color = (el) => getComputedStyle(el).color;
+        const probe = document.body.appendChild(document.createElement("i"));
+        probe.style.color = "var(--accent)";
+        const accent = color(probe);
+        probe.remove();
+        const plainLinks = [...document.querySelectorAll("main a:not(.button, nav a)")].filter((el) => color(el) !== accent);
+        const accentText = [...document.querySelectorAll("main *, .topbar *")].filter((el) => color(el) === accent && !el.closest("a, button"));
+        return [...plainLinks, ...accentText].map((el) => el.textContent.trim().slice(0, 30));
+      });
+      expect(wrong).toEqual([]);
+    }
   });
 });
 
@@ -505,34 +484,20 @@ test.describe("the game's look", () => {
       return { mode: red + green + blue > 380 ? "light" : "dark", contrast };
     });
 
-  for (const mode of ["light", "dark"]) {
-    test(`follows ${mode} mode, and the player stands out`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: mode });
-      await openGameAt(page, 1440, 780);
-      const colors = await gameColors(page);
-      expect(colors.mode).toBe(mode);
-      expect(colors.contrast).toBeGreaterThan(4.5);
-    });
-
-    for (const [width, height] of [[1440, 780], [375, 812]]) {
-      test(`text has enough contrast in ${mode} mode at ${width}x${height}`, async ({ page }) => {
-        await page.emulateMedia({ colorScheme: mode });
-        await openGameAt(page, width, height);
-        expect(await faintText(page, "#game-modal *")).toEqual([]);
-      });
-    }
-  }
-
-  test("picks up a mode change the next time it opens", async ({ page }) => {
+  test("is dark, and the player stands out", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
     await openGameAt(page, 1440, 780);
-    await page.keyboard.press("p");
-    await themeSwitch(page).click();
-    await page.getByRole("button", { name: /Feeling bored/ }).click();
-    await expect(page.locator("#game-status")).toContainText("Bombs 3/3");
     const colors = await gameColors(page);
     expect(colors.mode).toBe("dark");
     expect(colors.contrast).toBeGreaterThan(4.5);
   });
+
+  for (const [width, height] of [[1440, 780], [375, 812]]) {
+    test(`text has enough contrast at ${width}x${height}`, async ({ page }) => {
+      await openGameAt(page, width, height);
+      expect(await faintText(page, "#game-modal *")).toEqual([]);
+    });
+  }
 
   test("uses the page's fonts", async ({ page }) => {
     await openGameAt(page, 1440, 780);
@@ -588,7 +553,6 @@ test.describe("on touch devices", () => {
     test(`a ${device} does not offer the game, and the page still fits`, async ({ page }) => {
       await openAt(page, width, height);
       await expect(page.locator("#open-game")).toBeHidden();
-      await expect(themeSwitch(page)).toBeVisible();
       expect((await pageScrolls(page)).sideways).toBe(false);
       expect(await layoutProblems(page).then((problems) => problems.filter((problem) => !problem.endsWith("leaves the window")))).toEqual([]);
     });
